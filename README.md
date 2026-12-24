@@ -68,7 +68,7 @@ This `authorize` reads the user's roles through `@elements/auth`. A user
 with the `sales manager` role opens every page. A user with the `sales` role
 opens a page the app limited to their own deals, with
 `load(req, res, { ownerId: session.userId() })` in the page's route, and is
-refused a page of the whole team. With `() => []` every number on the pages is zero. The Hooks section below
+refused a page of every owner's deals. With `() => []` every number on the pages is zero. The Hooks section below
 has a `closedDeals` that returns rows of an app's own table.
 
 ### Routes
@@ -232,7 +232,7 @@ stores nothing.
 
 | Hook | Type | Asked for |
 |---|---|---|
-| `authorize` | `(action: MetricsSalesAction, about: SalesRequest) => boolean \| Promise<boolean>` | `about.ownerId` is the `ownerId` the app passed to the page's `load`, and `null` for a page of every owner's deals. Only `true` allows the action. Any other value, and no hook, throw `ForbiddenError`. An error the hook throws is thrown on unchanged. With nobody signed in the package throws `ForbiddenError` and does not call the hook. |
+| `authorize` | `(action: MetricsSalesAction, about: SalesRequest) => boolean \| Promise<boolean>` | `about.ownerId` is the `ownerId` the app passed to the page's `load`, and `null` for a page of every owner's deals. Only `true` allows the action. Any other value, and no hook, throw `ForbiddenError`. An error the hook throws is thrown on unchanged. With nobody signed in the package throws `AuthError`, which an app's guard sends to sign in, and does not call the hook. |
 | `openDeals` | `() => OpenDeal[] \| Promise<OpenDeal[]>` | Every deal that is open now. No range. |
 | `closedDeals` | `(fromDay: Day, toDay: Day) => ClosedDeal[] \| Promise<ClosedDeal[]>` | The deals won or lost with `closedOn` from `fromDay` to `toDay`, both counted. Overview and team: the first day of the month 11 months before this one, to today. Forecast: the first day of this quarter, to today. Month: the first to the last day of that month. |
 | `owners` | `(ids: string[]) => OwnerName[] \| Promise<OwnerName[]>` | `{ id, name }` for the owner ids of the deals the page read. An id with no row is written as the id. Not called with no id. |
