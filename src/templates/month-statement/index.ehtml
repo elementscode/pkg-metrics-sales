@@ -1,0 +1,31 @@
+import "./style.css";
+import { TooltipInfo } from "@elements/ui/tooltip";
+import { MonthRow } from "../../statement";
+
+/**
+ * A statement of one month, one row to a line: a name, a quiet count of
+ * the deals behind the figure, and the figure. rows is what monthRows
+ * returns, the four rows from the open deals to the forecast, or what
+ * ownerMonthRows returns, a row for each owner and the month's forecast.
+ * The last row is the total, under a double rule. Each row's name has an
+ * info button when the row says what it counts.
+ */
+<MonthStatement (
+  rows: MonthRow[],
+  label: string = "Forecast",
+)>
+  <table class="metrics-sales-month-statement" aria-label={label}>
+    <tbody>
+      <tr e:for={row of rows} class={`is-${row.level}`}>
+        <th scope="row">
+          <span class="metrics-sales-month-statement-name">
+            <span>{row.label}</span>
+            <TooltipInfo e:if={row.about !== ""} label={`About ${row.label}`} content={row.about} />
+          </span>
+        </th>
+        <td class="metrics-sales-month-statement-count">{row.note}</td>
+        <td class="metrics-sales-month-statement-figure">{row.text}</td>
+      </tr>
+    </tbody>
+  </table>
+</MonthStatement>

@@ -1,0 +1,145 @@
+import "./style.css";
+import type { TeamData, TeamLinks } from "./index";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@elements/ui/card";
+import { Column, DataGrid, dataTable } from "@elements/ui/data-grid";
+import { Empty } from "@elements/ui/empty";
+import { Item, ItemActions, ItemGroup } from "@elements/ui/item";
+import { PageHeader } from "@elements/ui/page-header";
+import { Table, TableCell, TableHead } from "@elements/ui/table";
+import { TableFrame } from "@elements/ui/table-frame";
+import { count, dayName, dealsText, money, percent, quarterName, reasonName } from "../../format";
+import { ABOUT, NO_OWNER } from "../../metrics";
+import { OwnerTotals } from "../../models";
+import { InfoTitle } from "../../templates/info-title";
+
+/* The columns of the table of owners. Each sorts by its number, and a
+   click on a heading sorts by that column. An owner with no closed deal
+   this quarter has no win rate, and sorts last by it. */
+function ownerColumns(data: TeamData): Column<OwnerTotals>[] {
+  return [
+    { key: "ownerName", header: "Owner", rowHeader: true },
+    { key: "openDeals", header: "Open deals", type: "number" },
+    {
+      key: "openCents",
+      header: "Open pipeline",
+      type: "number",
+      cell: (row: OwnerTotals) => money(row.openCents, data.currency),
+    },
+    {
+      key: "weightedCents",
+      header: "Weighted pipeline",
+      type: "number",
+      cell: (row: OwnerTotals) => money(row.weightedCents, data.currency),
+    },
+    {
+      key: "wonCents",
+      header: `Won ${quarterName(data.quarter)}`,
+      type: "number",
+      cell: (row: OwnerTotals) => money(row.wonCents, data.currency),
+    },
+    {
+      id: "winRate",
+      header: "Win rate",
+      type: "number",
+      value: (row: OwnerTotals) => row.winRate ?? undefined,
+      cell: (row: OwnerTotals) => (row.winRate === null ? "None closed" : percent(row.winRate)),
+    },
+  ];
+}
+
+/**
+ * The whole content of the team page: the way back to the overview, each
+ * owner's numbers in a table that sorts by any column, the conversion by
+ * stage as a table of the funnel, and the loss reasons as a ranked list.
+ * data is what the page's load function returns. links gives the address
+ * of the overview page in the app. In an app with no `stageChanges` hook
+ * the page has no conversion by stage.
+ */
+<Team (
+  data: TeamData,
+  links: TeamLinks,
+)>
+  <div class="metrics-sales-team stack is-xl">
+    <PageHeader
+      title={data.title}
+      description={`Each person's pipeline and results as of ${dayName(data.asOf)}.`}
+      backHref={links.overview}
+      backText="Sales"
+    />
+
+    <TableFrame title="By Owner" description={`${ABOUT.byOwner} Click a heading to sort.`}>
+      <Empty e:if={data.owners.length === 0} class="flex-none" title="No deals yet."
+             description="A person appears here when they own an open deal or close one this quarter." />
+
+      <DataGrid
+        e:else
+        label="Sales by owner"
+        table={dataTable(data.owners, {
+          columns: ownerColumns(data),
+          rowId: (row: OwnerTotals) => row.ownerId ?? NO_OWNER,
+        })}
+        toolbar={false}
+        footer={false}
+        pagination={false}
+        columnMenu={false}
+        multiSort={false}
+        resizable={false}
+        reorderable={false}
+        pinnable={false}
+        hideable={false}
+        groupable={false}
+        filterable={false}
+        searchable={false}
+        exportable={false}
+      />
+    </TableFrame>
+
+    <div class="metrics-sales-team-panels">
+      <TableFrame e:if={data.conversion !== null} title="Conversion by Stage" description={ABOUT.conversion}>
+        <Empty e:if={(data.conversion ?? []).length === 0} class="flex-none" title="No deal entered a stage."
+               description="A stage appears here when a deal enters it." />
+
+        <Table e:else label="Conversion by stage">
+          <table>
+            <thead>
+              <tr>
+                <TableHead>Stage</TableHead>
+                <TableHead align="end">Entered</TableHead>
+                <TableHead align="end">Moved on</TableHead>
+                <TableHead align="end">Share</TableHead>
+              </tr>
+            </thead>
+            <tbody>
+              <tr e:for={stage of data.conversion ?? []} e:key={(stage) => stage.stageName}>
+                <TableCell wrap>{stage.stageName}</TableCell>
+                <TableCell align="end">{count(stage.entered)}</TableCell>
+                <TableCell align="end">{count(stage.movedOn)}</TableCell>
+                <TableCell align="end">{percent(stage.rate)}</TableCell>
+              </tr>
+            </tbody>
+          </table>
+        </Table>
+      </TableFrame>
+
+      <Card>
+        <CardHeader>
+          <CardTitle><InfoTitle title="Loss Reasons" about={ABOUT.lossReasons} /></CardTitle>
+          <CardDescription>The last 12 months, the most frequent first.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Empty e:if={data.reasons.length === 0} class="flex-none" title="No deal was lost."
+                 description="A reason appears here when a deal is closed as lost." />
+
+          <ItemGroup e:else label="Loss reasons">
+            <Item e:for={each of data.reasons} e:key={(each) => each.reason ?? ""} size="sm"
+                  title={reasonName(each.reason)} description={`${dealsText(each.deals)} lost`}>
+              <ItemActions>
+                <span class="metrics-sales-amount">{money(each.amountCents, data.currency)}</span>
+              </ItemActions>
+            </Item>
+          </ItemGroup>
+        </CardContent>
+      </Card>
+    </div>
+  </div>
+</Team>

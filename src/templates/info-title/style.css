@@ -1,0 +1,12 @@
+@layer reset, tokens, base, components, templates, utilities, overrides;
+
+/* Rules go in the templates layer, so an app's overrides layer restyles
+   them without editing the package. Only @elements/ui tokens are used. */
+@layer templates {
+  /* A title with its info button after it, on one line. */
+  .metrics-sales-info-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+  }
+}

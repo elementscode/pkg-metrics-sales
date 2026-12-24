@@ -1,0 +1,65 @@
+@layer reset, tokens, base, components, templates, utilities, overrides;
+
+/* Rules go in the templates layer, so an app's overrides layer restyles
+   them without editing the package. Only @elements/ui tokens are used. */
+@layer templates {
+  /* The statement fills the card it is in, so its figures end at the
+     card's edge. */
+  .metrics-sales-month-statement {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  .metrics-sales-month-statement th,
+  .metrics-sales-month-statement td {
+    padding: var(--space-2) 0;
+    border: 0;
+    background: none;
+    color: var(--ink-soft);
+    font-weight: var(--weight-regular);
+    text-align: start;
+    vertical-align: baseline;
+  }
+
+  /* A figure stays on one line with clear room before it, in numerals of
+     one width so the figures of the column end at one edge. */
+  .metrics-sales-month-statement td {
+    padding-inline-start: var(--space-4);
+    text-align: end;
+    font-variant-numeric: tabular-nums lining-nums;
+    white-space: nowrap;
+  }
+
+  .metrics-sales-month-statement .metrics-sales-month-statement-figure {
+    color: var(--ink);
+  }
+
+  /* The count of deals behind an amount, quieter than the amount. */
+  .metrics-sales-month-statement .metrics-sales-month-statement-count {
+    color: var(--ink-dim);
+    font-size: var(--text-xs);
+  }
+
+  /* A row's name with its info button after it. */
+  .metrics-sales-month-statement-name {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+  }
+
+  /* A memo is shown for comparison and is not in the sum, so it is
+     quieter than the lines that are. */
+  .metrics-sales-month-statement .is-memo th,
+  .metrics-sales-month-statement .is-memo .metrics-sales-month-statement-figure {
+    color: var(--ink-dim);
+  }
+
+  /* The total, set off the way a ledger sets it off. */
+  .metrics-sales-month-statement .is-total th,
+  .metrics-sales-month-statement .is-total td {
+    border-top: 3px double var(--rule-strong);
+    color: var(--ink);
+    font-weight: var(--weight-bold);
+  }
+}

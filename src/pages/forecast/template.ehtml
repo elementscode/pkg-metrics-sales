@@ -1,0 +1,94 @@
+import "./style.css";
+import type { ForecastData, ForecastLinks } from "./index";
+import { Button } from "@elements/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@elements/ui/card";
+import { NativeSelect } from "@elements/ui/native-select";
+import { PageHeader } from "@elements/ui/page-header";
+import { ToolbarForm } from "@elements/ui/toolbar";
+import { dayName } from "../../format";
+import { ABOUT, NO_OWNER } from "../../metrics";
+import { forecastRows, ownerRows, statementNote } from "../../statement";
+import { ForecastStatement } from "../../templates/forecast-statement";
+import { InfoTitle } from "../../templates/info-title";
+
+/* The value of the owner query for an owner. */
+function ownerValue(ownerId: string | null): string {
+  return ownerId ?? NO_OWNER;
+}
+
+/* The choices of the owner filter: the whole team, then each owner. */
+function ownerOptions(data: ForecastData): { value: string; label: string }[] {
+  const owners = data.owners.map((each) => ({ value: ownerValue(each.ownerId), label: each.ownerName }));
+
+  return [{ value: "", label: "Whole team" }, ...owners];
+}
+
+/* The title of the statement: whose forecast it is. */
+function statementTitle(data: ForecastData): string {
+  const found = data.owners.find((each) => ownerValue(each.ownerId) === data.owner);
+
+  return found ? `Forecast of ${found.ownerName}` : "Forecast by Month";
+}
+
+/* The link of an owner's name: this page narrowed to the owner, as a
+   query on the address the browser is at. */
+function ownerQuery(ownerId: string | null): string {
+  return `?owner=${encodeURIComponent(ownerValue(ownerId))}`;
+}
+
+/**
+ * The whole content of the forecast page: the way back to the overview,
+ * the forecast by month as a statement, for the whole team or for the
+ * owner the filter names, and the forecast of every owner side by side.
+ * data is what the page's load function returns. links gives the address
+ * of the overview page and of a month's page in the app. With links.month
+ * null the names of the months are text with no link.
+ */
+<Forecast (
+  data: ForecastData,
+  links: ForecastLinks,
+)>
+  <div class="metrics-sales-forecast stack is-xl">
+    <PageHeader
+      title={data.title}
+      description={`What this quarter and the next should bring in, as of ${dayName(data.asOf)}.`}
+      backHref={links.overview}
+      backText="Sales"
+    />
+
+    <Card>
+      <CardHeader>
+        <CardTitle><InfoTitle title={statementTitle(data)} about={ABOUT.forecast} /></CardTitle>
+        <CardDescription>{statementNote(data.forecast, data.currency)}</CardDescription>
+      </CardHeader>
+      <CardContent class="stack is-md">
+        <ToolbarForm label="Choose whose forecast to show">
+          <NativeSelect name="owner" value={data.owner} options={ownerOptions(data)} aria-label="Owner" />
+          <Button slot="actions" type="submit" variant="outline">Show</Button>
+        </ToolbarForm>
+
+        <ForecastStatement
+          forecast={data.forecast}
+          rows={forecastRows(data.forecast, data.currency)}
+          monthLink={links.month}
+          label={statementTitle(data)}
+        />
+      </CardContent>
+    </Card>
+
+    <Card e:if={data.owners.length > 0}>
+      <CardHeader>
+        <CardTitle><InfoTitle title="Forecast by Owner" about={ABOUT.forecastByOwner} /></CardTitle>
+        <CardDescription>Each person's forecast. Click a name to see how it adds up.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ForecastStatement
+          forecast={data.team}
+          rows={ownerRows(data.owners, data.team, data.currency, ownerQuery)}
+          monthLink={links.month}
+          label="Forecast by owner"
+        />
+      </CardContent>
+    </Card>
+  </div>
+</Forecast>

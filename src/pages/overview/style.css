@@ -1,0 +1,61 @@
+@layer reset, tokens, base, components, templates, utilities, overrides;
+
+/* Rules go in the templates layer, so an app's overrides layer restyles
+   them without editing the package. Only @elements/ui tokens are used. */
+@layer templates {
+  /* The pipeline by stage beside what was won by month. */
+  .metrics-sales-panels {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-8);
+    align-items: stretch;
+  }
+
+  /* A click on a month of the won chart opens that month, so the pointer
+     says so over the chart. */
+  .metrics-sales-clickable .chart {
+    cursor: pointer;
+  }
+
+  /* The eight numbers are two to a row, and four to a row in a window wide
+     enough for four, so every row is full. On a phone each has its own
+     row. */
+  .metrics-sales-stats.stat-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* The amount at the end of a deal's row, in numerals of one width so the
+     amounts of the list end at one edge. */
+  .metrics-sales-amount {
+    color: var(--ink);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums lining-nums;
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+  }
+
+  /* The pages of the stale deals, under the list at its end. */
+  .metrics-sales-stale-pages {
+    display: flex;
+    justify-content: flex-end;
+    margin-block-start: var(--space-4);
+  }
+
+  @media (min-width: 72rem) {
+    .metrics-sales-stats.stat-cards {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .metrics-sales-stats.stat-cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 60rem) {
+    .metrics-sales-panels {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

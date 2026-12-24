@@ -1,0 +1,125 @@
+import "./style.css";
+import { Alert } from "@elements/ui/alert";
+import { Badge } from "@elements/ui/badge";
+import { Table, TableCell, TableHead } from "@elements/ui/table";
+import { TooltipInfo } from "@elements/ui/tooltip";
+import { quarterName } from "../../format";
+import { forecastSums } from "../../metrics";
+import { Forecast } from "../../models";
+import { StatementColumn, StatementRow, columnsOf } from "../../statement";
+
+/* How wide a character of a figure is at most, as a part of the size of
+   the type: a digit of a heavy total in the widest of the themes' faces. */
+const FIGURE_CHARACTER = 0.6;
+
+/* Every column of figures is as wide as the longest figure or heading in
+   the table, with one character to spare. The width is in ems, so it
+   follows the size of the table's own type. */
+function figureWidth(columns: StatementColumn[], rows: StatementRow[]): string {
+  let longest = 0;
+
+  for (const each of columns) {
+    longest = Math.max(longest, each.label.length);
+  }
+
+  for (const row of rows) {
+    for (const cell of row.cells) {
+      longest = Math.max(longest, cell.length);
+    }
+  }
+
+  return `--metrics-sales-statement-figure: ${((longest + 1) * FIGURE_CHARACTER).toFixed(1)}em`;
+}
+
+/* The classes of a column's cells: the sum of a quarter is set off from
+   its months, and the month of today is marked. */
+function columnClass(column: StatementColumn): string {
+  if (column.month === null) {
+    return "is-quarter";
+  }
+
+  return column.current ? "is-current" : "";
+}
+
+/* One figure of a row, with the classes of its column. */
+interface Cell {
+  text: string;
+  look: string;
+}
+
+function cellsOf(row: StatementRow, columns: StatementColumn[]): Cell[] {
+  return row.cells.map((text, index) => ({ text, look: columnClass(columns[index]) }));
+}
+
+/**
+ * The forecast as a statement, with a column for each month and one for
+ * each quarter's sum, under the name of its quarter. The quarter of today
+ * is marked. forecast is what forecastOf returns, and gives the columns.
+ * rows is what forecastRows returns for the same forecast, the four rows
+ * from the open deals to the forecast, or what ownerRows returns, a row for
+ * each owner and the team's forecast.
+ *
+ * Each row's name has an info button with what the row counts. monthLink
+ * returns the address of the app's month page for a month: with it the name
+ * of every month links to its page. The names of the rows stay in view
+ * while the months scroll under them. A forecast that does not add up says
+ * so over the table.
+ */
+<ForecastStatement (
+  forecast: Forecast,
+  rows: StatementRow[],
+  monthLink: ((month: string) => string) | null = null,
+  label: string = "Forecast by month",
+)>
+  <div class="metrics-sales-statement-frame stack is-md">
+    <Alert
+      e:if={!forecastSums(forecast)}
+      variant="danger"
+      title="This statement does not add up."
+      description="Won so far plus weighted open of a month is not its forecast."
+    />
+
+    <Table {label} class="metrics-sales-statement" style={figureWidth(columnsOf(forecast), rows)}>
+      <table>
+        <thead>
+          <tr class="is-quarters">
+            <TableHead class="metrics-sales-statement-label" rowspan={2}>
+              <span class="sr-only">{label}</span>
+            </TableHead>
+            <TableHead e:for={quarter of forecast.quarters} scope="colgroup" colspan={4} align="end">
+              <span class="metrics-sales-statement-quarter">
+                <Badge e:if={quarter.current} variant="neutral">This quarter</Badge>
+                <span>{quarterName(quarter.quarter)}</span>
+              </span>
+            </TableHead>
+          </tr>
+          <tr class="is-months">
+            <TableHead e:for={column of columnsOf(forecast)} align="end" class={columnClass(column)}>
+              <a
+                e:if={column.month !== null && monthLink !== null}
+                class="metrics-sales-statement-link"
+                href={monthLink?.(column.month ?? "")}
+                title={column.title}
+              >{column.label}</a>
+              <span e:else title={column.title}>{column.label}</span>
+            </TableHead>
+          </tr>
+        </thead>
+        <tbody>
+          <tr e:for={row of rows} class={`is-${row.level}`}>
+            <TableHead scope="row" class="metrics-sales-statement-label">
+              <span class="metrics-sales-statement-name">
+                <a e:if={row.href !== ""} class="link-action" href={row.href}>{row.label}</a>
+                <span e:else>{row.label}</span>
+                <TooltipInfo e:if={row.about !== ""} label={`About ${row.label}`} content={row.about} />
+              </span>
+            </TableHead>
+            <TableCell e:for={cell of cellsOf(row, columnsOf(forecast))} align="end" class={cell.look}>
+              {cell.text}
+            </TableCell>
+          </tr>
+        </tbody>
+      </table>
+    </Table>
+  </div>
+</ForecastStatement>

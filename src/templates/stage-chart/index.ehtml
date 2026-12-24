@@ -1,0 +1,66 @@
+import type { ChartConfig } from "@elements/ui/chart";
+import { BarChart } from "@elements/ui/chart-bar";
+import { StagePipeline } from "../../models";
+
+const CONFIG: ChartConfig = {
+  open: { label: "Open", color: "var(--chart-1)" },
+};
+
+/* One stage of the chart, in whole units of the currency. */
+interface Bar {
+  stage: string;
+  open: number;
+}
+
+function bars(stages: StagePipeline[]): Bar[] {
+  return stages.map((each) => ({ stage: each.stageName, open: each.openCents / 100 }));
+}
+
+function compact(currency: string): Intl.NumberFormat {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: currency || "USD",
+    notation: "compact",
+  });
+}
+
+function whole(currency: string): Intl.NumberFormat {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: currency || "USD",
+    maximumFractionDigits: 0,
+  });
+}
+
+/* The room the names of the stages take beside the bars, in px: the
+   longest name at about seven px a character, between 64 and 140. */
+function nameRoom(stages: StagePipeline[]): number {
+  const longest = stages.reduce((most, each) => Math.max(most, each.stageName.length), 0);
+
+  return Math.min(140, Math.max(64, longest * 7 + 12));
+}
+
+/**
+ * The open deals of each stage as horizontal bars, the first stage of the
+ * pipeline at the top, each bar with its amount written after it. `stages`
+ * is what pipelineByStageOf returns. The chart is one row taller for each
+ * stage.
+ */
+<StageChart (
+  stages: StagePipeline[],
+  currency: string = "USD",
+)>
+  <BarChart
+    class="metrics-sales-stage-chart"
+    data={bars(stages)}
+    config={CONFIG}
+    x="stage"
+    orientation="horizontal"
+    label="Open pipeline by stage"
+    categoryAxis={{ size: nameRoom(stages) }}
+    labels={{ position: "right", formatter: (value: number) => compact(currency).format(value) }}
+    tooltip={{ formatter: (value: unknown) => whole(currency).format(Number(value)) }}
+    margin={{ right: 56 }}
+    style={`height: ${Math.max(4, stages.length) * 2.5 + 1}rem`}
+  />
+</StageChart>

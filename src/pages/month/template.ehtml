@@ -1,0 +1,177 @@
+import "./style.css";
+import type { MonthData, MonthLinks } from "./index";
+import { ButtonLink } from "@elements/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@elements/ui/card";
+import { PageHeader } from "@elements/ui/page-header";
+import { Table, TableCell, TableHead } from "@elements/ui/table";
+import { TableFrame } from "@elements/ui/table-frame";
+import { dayName, daysText, money, moneyWithCents, monthLong } from "../../format";
+import { ABOUT, daysBetween } from "../../metrics";
+import { monthRows, ownerMonthRows } from "../../statement";
+import { InfoTitle } from "../../templates/info-title";
+import { MonthStatement } from "../../templates/month-statement";
+
+/* The two tables of the page, by the name each one's page has in the
+   query string. */
+type TableName = "won" | "open";
+
+/* The link to a page of one table, with the page of the other kept: a
+   query on the address the browser is at. With both tables on their first
+   page the query is empty, and "?" alone is that address with no query. */
+function pageQuery(data: MonthData, table: TableName, page: number): string {
+  const pages: Record<TableName, number> = { won: data.won.page, open: data.expected.page };
+
+  pages[table] = page;
+
+  const query = Object.entries(pages)
+    .filter(([, each]) => each > 1)
+    .map(([name, each]) => `${name}=${each}`);
+
+  return `?${query.join("&")}`;
+}
+
+/* An amount of a table: with its cents only when it is not a whole unit. */
+function amount(cents: number, currency: string): string {
+  return cents % 100 === 0 ? money(cents, currency) : moneyWithCents(cents, currency);
+}
+
+/* The line under the statement's title. The month of today is counted up
+   to today. */
+function statementNote(data: MonthData): string {
+  const sum = "Won so far plus weighted open is the forecast.";
+
+  return data.current ? `${sum} ${monthLong(data.month)} is not over yet.` : sum;
+}
+
+/**
+ * The whole content of the page of one month: where the page is and the
+ * way back, the month before and the month after, the month's forecast as
+ * a statement, the same forecast owner by owner, the deals won in the
+ * month and the open deals expected to close in it. data is what the
+ * page's load function returns. links gives the address of the overview
+ * page, of another month's page, of the forecast page and of a deal's page
+ * in the app. The way back leads to the forecast page, and to the overview
+ * with links.forecast null. With links.deal null a deal's name is text
+ * with no link.
+ */
+<Month (
+  data: MonthData,
+  links: MonthLinks,
+)>
+  <div class="metrics-sales-month stack is-xl">
+    <PageHeader
+      title={data.title}
+      description="What was won in this month, and the open deals expected to close in it."
+      backHref={links.forecast ?? links.overview}
+      backText={links.forecast !== null ? "Forecast" : "Sales"}
+    >
+      <ButtonLink e:if={data.previousMonth !== null} slot="actions" variant="outline" rel="prev"
+                  href={links.month(data.previousMonth ?? "")}>← {monthLong(data.previousMonth ?? "")}</ButtonLink>
+      <ButtonLink e:if={data.nextMonth !== null} slot="actions" variant="outline" rel="next"
+                  href={links.month(data.nextMonth ?? "")}>{monthLong(data.nextMonth ?? "")} →</ButtonLink>
+    </PageHeader>
+
+    <div class="metrics-sales-month-row">
+      <div class="metrics-sales-month-statements">
+        <Card>
+          <CardHeader>
+            <CardTitle><InfoTitle title="Forecast" about={ABOUT.forecast} /></CardTitle>
+            <CardDescription>{statementNote(data)}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <MonthStatement rows={monthRows(data.figures, data.currency)} label={`Forecast of ${data.title}`} />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle><InfoTitle title="By Owner" about={ABOUT.forecastByOwner} /></CardTitle>
+            <CardDescription>Each person's forecast for the month, and the deals behind it.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <MonthStatement rows={ownerMonthRows(data.owners, data.figures, data.currency)}
+                            label={`Forecast of ${data.title} by owner`} />
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+
+    <TableFrame
+      title="Won"
+      description="The deals closed as won in this month, the latest first."
+      page={data.won.page}
+      pageSize={data.won.pageSize}
+      total={data.won.total}
+      href={(page: number) => pageQuery(data, "won", page)}
+      emptyTitle="No deal was won in this month."
+      emptyDescription="A deal appears here on the day it is closed as won."
+    >
+      <Table label="Deals won in the month">
+        <table>
+          <thead>
+            <tr>
+              <TableHead>Deal</TableHead>
+              <TableHead>Owner</TableHead>
+              <TableHead>Closed</TableHead>
+              <TableHead align="end">Days to win</TableHead>
+              <TableHead align="end">Amount</TableHead>
+            </tr>
+          </thead>
+          <tbody>
+            <tr e:for={each of data.won.rows} e:key={(each) => each.id}>
+              <TableCell wrap>
+                <a e:if={links.deal !== null} class="link-action" href={links.deal?.(each.id)}>{each.name}</a>
+                <span e:else>{each.name}</span>
+              </TableCell>
+              <TableCell>{each.ownerName}</TableCell>
+              <TableCell>{dayName(each.closedOn)}</TableCell>
+              <TableCell align="end">{daysText(daysBetween(each.createdOn, each.closedOn))}</TableCell>
+              <TableCell align="end">{amount(each.amountCents, data.currency)}</TableCell>
+            </tr>
+          </tbody>
+        </table>
+      </Table>
+    </TableFrame>
+
+    <TableFrame
+      title="Expected to Close"
+      description="The open deals whose expected close day is in this month, the soonest first."
+      page={data.expected.page}
+      pageSize={data.expected.pageSize}
+      total={data.expected.total}
+      href={(page: number) => pageQuery(data, "open", page)}
+      emptyTitle="No open deal is expected to close in this month."
+      emptyDescription="A deal appears here when its expected close day is in this month."
+    >
+      <Table label="Open deals expected to close in the month">
+        <table>
+          <thead>
+            <tr>
+              <TableHead>Deal</TableHead>
+              <TableHead>Owner</TableHead>
+              <TableHead>Stage</TableHead>
+              <TableHead>Expected close</TableHead>
+              <TableHead align="end">Amount</TableHead>
+              <TableHead align="end">Chance</TableHead>
+              <TableHead align="end">Weighted</TableHead>
+            </tr>
+          </thead>
+          <tbody>
+            <tr e:for={each of data.expected.rows} e:key={(each) => each.id}>
+              <TableCell wrap>
+                <a e:if={links.deal !== null} class="link-action" href={links.deal?.(each.id)}>{each.name}</a>
+                <span e:else>{each.name}</span>
+              </TableCell>
+              <TableCell>{each.ownerName}</TableCell>
+              <TableCell>{each.stageName}</TableCell>
+              <TableCell>{dayName(each.expectedCloseOn)}</TableCell>
+              <TableCell align="end">{amount(each.amountCents, data.currency)}</TableCell>
+              <TableCell align="end">{`${each.probability}%`}</TableCell>
+              <TableCell align="end">{amount(each.weightedCents, data.currency)}</TableCell>
+            </tr>
+          </tbody>
+        </table>
+      </Table>
+    </TableFrame>
+  </div>
+</Month>

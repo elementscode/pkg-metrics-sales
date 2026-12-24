@@ -1,0 +1,156 @@
+@layer reset, tokens, base, components, templates, utilities, overrides;
+
+/* Rules go in the templates layer, so an app's overrides layer restyles
+   them without editing the package. Only @elements/ui tokens are used. */
+@layer templates {
+  /* Each cell draws its own rules. A cell that stays in view while the
+     table scrolls would leave a rule shared with its neighbours behind. */
+  .metrics-sales-statement.table-container > table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+  }
+
+  /* Eight columns of figures share one row, so the cells are set closer
+     than a table's usual spacing. */
+  .metrics-sales-statement th,
+  .metrics-sales-statement td {
+    padding-inline: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  /* Every column of figures has one width, the longest figure's, which the
+     template works out, so the figures of a column end at one edge and the
+     columns are evenly spaced. */
+  .metrics-sales-statement .is-months th,
+  .metrics-sales-statement td {
+    box-sizing: content-box;
+    min-width: var(--metrics-sales-statement-figure);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* The name of a row stays in view while the months scroll under it,
+     with a hairline at its edge. */
+  .metrics-sales-statement .metrics-sales-statement-label {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    min-width: 0;
+    background: var(--surface-bg);
+    box-shadow: inset calc(var(--surface-border-width) * -1) 0 0 var(--rule);
+  }
+
+  /* The Table shades the side more columns are on. On the side of the
+     names that shade would be under their column, so it is not drawn. */
+  .metrics-sales-statement.table-container[data-more-left] {
+    --table-more-left: transparent;
+  }
+
+  /* While months are scrolled under the names, the edge of their column
+     casts a soft shadow over the months instead. */
+  .metrics-sales-statement[data-more-left] .metrics-sales-statement-label {
+    box-shadow:
+      inset calc(var(--surface-border-width) * -1) 0 0 var(--rule),
+      var(--space-2) 0 var(--space-2) calc(var(--space-2) * -1) var(--scroll-more);
+  }
+
+  /* A hovered row is filled with a tint that lets what is under it show.
+     The name of the row covers the figures that scroll under it, so its
+     tint is drawn over the card's own fill. */
+  .metrics-sales-statement tbody tr:hover .metrics-sales-statement-label {
+    background: linear-gradient(var(--item-highlight), var(--item-highlight)), var(--surface-bg);
+  }
+
+  /* A row's name with its info button after it, on one line. The column of
+     names is as wide as its longest name, up to a width that leaves room
+     for the figures on a phone. A longer name wraps inside its own cell. */
+  .metrics-sales-statement-name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    width: max-content;
+    max-width: clamp(8rem, 36vw, 22rem);
+    white-space: normal;
+  }
+
+  /* The name of a quarter over its three months and its sum, with the mark
+     of the quarter of today before it. */
+  .metrics-sales-statement-quarter {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
+  }
+
+  /* The row of quarters has no rule of its own: the names of the months
+     under it carry the rule of the header. */
+  .metrics-sales-statement .is-quarters th {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  /* The sum of a quarter is set off from its months by weight, and the
+     next quarter starts after a hairline. */
+  .metrics-sales-statement .is-quarter {
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
+    box-shadow: inset calc(var(--surface-border-width) * -1) 0 0 var(--rule);
+  }
+
+  .metrics-sales-statement .is-quarter:last-child {
+    box-shadow: none;
+  }
+
+  /* The month of today. */
+  .metrics-sales-statement thead .is-current {
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
+  }
+
+  /* A month links to its page. It reads as the statement's own text until
+     the pointer is on it. */
+  .metrics-sales-statement-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .metrics-sales-statement-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .metrics-sales-statement tbody tr:last-child th,
+  .metrics-sales-statement tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  /* The weight of a row's name is set on the name inside its cell: the
+     Table's own rule for a row's header cell sets the cell's weight and is
+     the more specific of the two. */
+
+  /* A memo is shown for comparison and is not in the sum, so it is
+     quieter than the lines that are. */
+  .metrics-sales-statement .is-memo td,
+  .metrics-sales-statement .is-memo .metrics-sales-statement-name {
+    color: var(--ink-dim);
+    font-weight: var(--weight-regular);
+  }
+
+  .metrics-sales-statement .is-line .metrics-sales-statement-name {
+    font-weight: var(--weight-regular);
+  }
+
+  /* The total, set off the way a ledger sets it off. */
+  .metrics-sales-statement .is-total th,
+  .metrics-sales-statement .is-total td {
+    border-top: 3px double var(--rule-strong);
+    color: var(--ink);
+    font-weight: var(--weight-bold);
+  }
+
+  .metrics-sales-statement .is-total .metrics-sales-statement-name {
+    color: var(--ink);
+    font-weight: var(--weight-bold);
+  }
+}

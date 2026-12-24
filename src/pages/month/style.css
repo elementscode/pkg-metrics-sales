@@ -1,0 +1,30 @@
+@layer reset, tokens, base, components, templates, utilities, overrides;
+
+/* Rules go in the templates layer, so an app's overrides layer restyles
+   them without editing the package. Only @elements/ui tokens are used. */
+@layer templates {
+  /* The row of the two statements is measured, so the cards stack by the
+     width the page gives them and not by the width of the window: a page
+     beside an open sidebar has less room than its window. */
+  .metrics-sales-month-row {
+    container-type: inline-size;
+  }
+
+  /* The month's forecast beside the same forecast owner by owner: two
+     cards of one width and one height, as wide together as the tables
+     under them. The card with fewer rows is stretched, and its rows keep
+     their height. */
+  .metrics-sales-month-statements {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: stretch;
+  }
+
+  /* With less than about 900px they stack, the forecast first. */
+  @container (max-width: 56rem) {
+    .metrics-sales-month-statements {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

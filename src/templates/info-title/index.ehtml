@@ -1,0 +1,18 @@
+import "./style.css";
+import { TooltipInfo } from "@elements/ui/tooltip";
+
+/**
+ * A title with an info button after it, on one line: the text of a card's
+ * or a table's heading and the sentence that says what its numbers count.
+ * Put it inside the heading, such as a CardTitle of @elements/ui. about is
+ * one of the sentences of ABOUT.
+ */
+<InfoTitle (
+  title: string,
+  about: string,
+)>
+  <span class="metrics-sales-info-title">
+    <span>{title}</span>
+    <TooltipInfo label={`About ${title}`} content={about} />
+  </span>
+</InfoTitle>

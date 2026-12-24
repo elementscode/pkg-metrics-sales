@@ -1,0 +1,59 @@
+import type { ChartConfig } from "@elements/ui/chart";
+import { BarChart } from "@elements/ui/chart-bar";
+import { monthName } from "../../format";
+import { WonMonth } from "../../models";
+
+const CONFIG: ChartConfig = {
+  won: { label: "Won", color: "var(--chart-1)" },
+};
+
+/* One month of the chart, in whole units of the currency. */
+interface Bar {
+  month: string;
+  won: number;
+}
+
+function bars(months: WonMonth[]): Bar[] {
+  return months.map((each) => ({ month: monthName(each.month), won: each.amountCents / 100 }));
+}
+
+function compact(currency: string): Intl.NumberFormat {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: currency || "USD",
+    notation: "compact",
+  });
+}
+
+function whole(currency: string): Intl.NumberFormat {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: currency || "USD",
+    maximumFractionDigits: 0,
+  });
+}
+
+/**
+ * The amount won in each month as bars, the oldest month first. `months`
+ * is what wonByMonthOf returns.
+ *
+ * A click on a month calls `onMonth` with it, "2026-11", so a page can open
+ * that month's detail.
+ */
+<WonChart (
+  months: WonMonth[],
+  onMonth: (month: string) => unknown = () => {},
+  currency: string = "USD",
+)>
+  <BarChart
+    class="metrics-sales-won-chart"
+    data={bars(months)}
+    config={CONFIG}
+    x="month"
+    onItemClick={(index: number) => onMonth(months[index].month)}
+    label="Amount won in each month"
+    valueAxis={{ tickFormatter: (value: number) => compact(currency).format(value) }}
+    tooltip={{ formatter: (value: unknown) => whole(currency).format(Number(value)) }}
+    style="height: 16rem"
+  />
+</WonChart>

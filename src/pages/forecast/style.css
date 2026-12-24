@@ -1,0 +1,12 @@
+@layer reset, tokens, base, components, templates, utilities, overrides;
+
+/* Rules go in the templates layer, so an app's overrides layer restyles
+   them without editing the package. Only @elements/ui tokens are used. */
+@layer templates {
+  /* The two statements are no wider than their eight columns of figures
+     read well at, so a name and its figures stay near each other in a wide
+     window. */
+  .metrics-sales-forecast {
+    max-width: 90rem;
+  }
+}

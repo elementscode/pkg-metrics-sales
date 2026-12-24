@@ -1,0 +1,280 @@
+import "./style.css";
+import type { OverviewData, OverviewLinks } from "./index";
+import { redirect } from "@elements/app";
+import { ButtonLink } from "@elements/ui/button";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@elements/ui/card";
+import { Empty } from "@elements/ui/empty";
+import { Item, ItemActions, ItemGroup, ItemLink } from "@elements/ui/item";
+import { PageHeader } from "@elements/ui/page-header";
+import { Pagination } from "@elements/ui/pagination";
+import { StatCard } from "@elements/ui/stat-card";
+import {
+  changeTone,
+  count,
+  dayChange,
+  dayName,
+  daysText,
+  dealsText,
+  money,
+  percent,
+  pointChange,
+  relativeChange,
+} from "../../format";
+import { ABOUT, aboutStaleDeals } from "../../metrics";
+import { ClosedTotals, StaleDeal } from "../../models";
+import { forecastRows, statementNote } from "../../statement";
+import { ForecastStatement } from "../../templates/forecast-statement";
+import { InfoTitle } from "../../templates/info-title";
+import { StageChart } from "../../templates/stage-chart";
+import { WonChart } from "../../templates/won-chart";
+
+/* The line at the bottom of a won card: the deals behind the amount, and
+   the deals of the whole period before. */
+function wonNote(now: ClosedTotals, before: ClosedTotals, period: string): string {
+  return `${dealsText(now.wonDeals)} won, ${count(before.wonDeals)} ${period}`;
+}
+
+/* The number on the win rate card. With no deal closed in the quarter
+   there is no rate, and the note under it says why. */
+function winRate(rate: number | null): string {
+  return rate === null ? "No rate yet" : percent(rate);
+}
+
+function winRateNote(quarter: ClosedTotals): string {
+  if (quarter.winRate === null) {
+    return "No deal has closed this quarter";
+  }
+
+  return `${count(quarter.wonDeals)} won, ${count(quarter.lostDeals)} lost. ${percent(quarter.winRateByAmount)} by amount`;
+}
+
+/* The number on a card that needs a won deal, in words when there is none. */
+function fromWins(text: string | null): string {
+  return text === null ? "No wins yet" : text;
+}
+
+/* Why a deal is on the list: how long it has been quiet, the day it was
+   expected to close, or both. */
+function staleWhy(deal: StaleDeal, staleDays: number): string {
+  const why: string[] = [];
+
+  if (deal.idleDays >= staleDays) {
+    why.push(
+      deal.lastActivityOn === null
+        ? `Nothing logged in the ${daysText(deal.idleDays)} since it was created.`
+        : `No activity for ${daysText(deal.idleDays)}.`,
+    );
+  }
+
+  if (deal.overdueDays > 0) {
+    why.push(`Expected to close ${dayName(deal.expectedCloseOn)}.`);
+  }
+
+  return why.join(" ");
+}
+
+/* The quiet line of a stale deal: its stage, its owner and why it is here. */
+function staleLine(deal: StaleDeal, staleDays: number): string {
+  return `${deal.stageName}, ${deal.ownerName}. ${staleWhy(deal, staleDays)}`;
+}
+
+/* The line under the title of the stale deals: how many there are and
+   what they are worth together. */
+function staleNote(data: OverviewData): string {
+  if (data.stale.total === 0) {
+    return "";
+  }
+
+  return `${dealsText(data.stale.total)} worth ${money(data.staleCents, data.overview.currency)}.`;
+}
+
+/* A click on a month of the chart opens that month's page, and nothing in
+   an app that passes no link to the month page. */
+function openMonth(links: OverviewLinks, month: string): void {
+  if (links.month === null) {
+    return;
+  }
+
+  redirect(links.month(month));
+}
+
+/* The line under the heading of the won chart. It names the click only
+   when a click opens a page. */
+function wonChartNote(links: OverviewLinks): string {
+  return links.month === null ? "The last 12 months." : "The last 12 months. Click a month to open it.";
+}
+
+/* The link to a page of the stale deals: a query on the address the
+   browser is at. "?" alone is that address with no query. */
+function stalePage(page: number): string {
+  return page > 1 ? `?stale=${page}` : "?";
+}
+
+/**
+ * The whole content of the sales overview: the headline numbers, the
+ * forecast by month as a statement, the open pipeline by stage, what was
+ * won in each month and the stale deals. data is what the page's load
+ * function returns. links gives the addresses of the forecast page, the
+ * team page, a month's page and a deal's page in the app, each null for a
+ * page the app does not route.
+ */
+<Overview (
+  data: OverviewData,
+  links: OverviewLinks,
+)>
+  <div class="metrics-sales stack is-xl">
+    <PageHeader title={data.title} description={`Pipeline and results as of ${dayName(data.overview.asOf)}.`}>
+      <ButtonLink e:if={links.team !== null} slot="actions" variant="outline" href={links.team ?? ""}>Team</ButtonLink>
+      <ButtonLink e:if={links.forecast !== null} slot="actions" variant="outline"
+                  href={links.forecast ?? ""}>Forecast</ButtonLink>
+    </PageHeader>
+
+    <div class="stat-cards metrics-sales-stats">
+      <StatCard
+        label="Open pipeline"
+        info={ABOUT.openPipeline}
+        value={money(data.overview.openCents, data.overview.currency)}
+        note={`${dealsText(data.overview.openDeals)} open`}
+      />
+
+      <StatCard
+        label="Weighted pipeline"
+        info={ABOUT.weightedPipeline}
+        value={money(data.overview.weightedCents, data.overview.currency)}
+        note={`${percent(data.overview.openCents === 0 ? null : data.overview.weightedCents / data.overview.openCents)} of open pipeline`}
+      />
+
+      <StatCard
+        label="Won this month"
+        info={ABOUT.wonThisMonth}
+        value={money(data.overview.wonMonthCents.value, data.overview.currency)}
+        change={relativeChange(data.overview.wonMonthCents, "last month")}
+        tone={changeTone(data.overview.wonMonthCents)}
+        note={wonNote(data.overview.thisMonth, data.overview.lastMonth, "last month")}
+      />
+
+      <StatCard
+        label="Won this quarter"
+        info={ABOUT.wonThisQuarter}
+        value={money(data.overview.wonQuarterCents.value, data.overview.currency)}
+        change={relativeChange(data.overview.wonQuarterCents, "last quarter")}
+        tone={changeTone(data.overview.wonQuarterCents)}
+        note={wonNote(data.overview.thisQuarter, data.overview.lastQuarter, "last quarter")}
+      />
+
+      <StatCard
+        label="Win rate"
+        info={ABOUT.winRate}
+        value={winRate(data.overview.winRate.value)}
+        change={pointChange(data.overview.winRate, "last quarter")}
+        tone={changeTone(data.overview.winRate)}
+        note={winRateNote(data.overview.thisQuarter)}
+      />
+
+      <StatCard
+        label="Average won deal"
+        info={ABOUT.averageWon}
+        value={fromWins(data.overview.averageWonCents.value === null ? null : money(data.overview.averageWonCents.value, data.overview.currency))}
+        change={relativeChange(data.overview.averageWonCents, "last quarter")}
+        tone={changeTone(data.overview.averageWonCents)}
+        note="This quarter"
+      />
+
+      <StatCard
+        label="Sales cycle"
+        info={ABOUT.salesCycle}
+        value={fromWins(data.overview.cycleDays.value === null ? null : daysText(data.overview.cycleDays.value))}
+        change={dayChange(data.overview.cycleDays, "last quarter")}
+        tone={changeTone(data.overview.cycleDays, false)}
+        note="Median, this quarter"
+      />
+
+      <StatCard
+        label="Stale deals"
+        info={aboutStaleDeals(data.staleDays)}
+        value={count(data.stale.total)}
+        note={`${money(data.staleCents, data.overview.currency)} of open pipeline`}
+      />
+    </div>
+
+    <Card>
+      <CardHeader>
+        <CardTitle><InfoTitle title="Forecast" about={ABOUT.forecast} /></CardTitle>
+        <CardDescription>{statementNote(data.forecast, data.overview.currency)}</CardDescription>
+        <CardAction e:if={links.forecast !== null}>
+          <ButtonLink variant="outline" size="sm" href={links.forecast ?? ""}>By owner</ButtonLink>
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        <ForecastStatement
+          forecast={data.forecast}
+          rows={forecastRows(data.forecast, data.overview.currency)}
+          monthLink={links.month}
+        />
+      </CardContent>
+    </Card>
+
+    <div class="metrics-sales-panels">
+      <Card>
+        <CardHeader>
+          <CardTitle><InfoTitle title="Pipeline by Stage" about={ABOUT.pipelineByStage} /></CardTitle>
+          <CardDescription>Open deals at their full amounts.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Empty e:if={data.stages.length === 0} class="flex-none" title="No open deals."
+                 description="A stage appears here when a deal is open in it." />
+          <StageChart e:else stages={data.stages} currency={data.overview.currency} />
+        </CardContent>
+      </Card>
+
+      <Card class={links.month === null ? "" : "metrics-sales-clickable"}>
+        <CardHeader>
+          <CardTitle><InfoTitle title="Won by Month" about={ABOUT.wonByMonth} /></CardTitle>
+          <CardDescription>{wonChartNote(links)}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <WonChart months={data.months} onMonth={(month: string) => openMonth(links, month)}
+                    currency={data.overview.currency} />
+        </CardContent>
+      </Card>
+    </div>
+
+    <Card>
+      <CardHeader>
+        <CardTitle><InfoTitle title="Stale Deals" about={aboutStaleDeals(data.staleDays)} /></CardTitle>
+        <CardDescription e:if={data.stale.total > 0}>{staleNote(data)}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Empty e:if={data.stale.total === 0} class="flex-none" title="No stale deals."
+               description="Every open deal has recent activity and an expected close day ahead." />
+
+        <ItemGroup e:if={data.stale.total > 0 && links.deal !== null} label="Stale deals">
+          <ItemLink e:for={deal of data.stale.rows} e:key={(deal) => deal.id} href={links.deal?.(deal.id) ?? ""}
+                    size="sm" title={deal.name} description={staleLine(deal, data.staleDays)}>
+            <ItemActions>
+              <span class="metrics-sales-amount">{money(deal.amountCents, data.overview.currency)}</span>
+            </ItemActions>
+          </ItemLink>
+        </ItemGroup>
+
+        <ItemGroup e:if={data.stale.total > 0 && links.deal === null} label="Stale deals">
+          <Item e:for={deal of data.stale.rows} e:key={(deal) => deal.id} size="sm" title={deal.name}
+                description={staleLine(deal, data.staleDays)}>
+            <ItemActions>
+              <span class="metrics-sales-amount">{money(deal.amountCents, data.overview.currency)}</span>
+            </ItemActions>
+          </Item>
+        </ItemGroup>
+
+        <Pagination
+          e:if={data.stale.total > data.stale.pageSize}
+          class="metrics-sales-stale-pages"
+          label="Pages of stale deals"
+          page={data.stale.page}
+          total={Math.ceil(data.stale.total / data.stale.pageSize)}
+          href={stalePage}
+        />
+      </CardContent>
+    </Card>
+  </div>
+</Overview>

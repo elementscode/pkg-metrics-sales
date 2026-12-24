@@ -1,0 +1,23 @@
+@layer reset, tokens, base, components, templates, utilities, overrides;
+
+/* Rules go in the templates layer, so an app's overrides layer restyles
+   them without editing the package. Only @elements/ui tokens are used. */
+@layer templates {
+  /* The conversion by stage beside the loss reasons. */
+  .metrics-sales-team-panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  /* The amount at the end of a reason's row, in numerals of one width so
+     the amounts of the list end at one edge. */
+  .metrics-sales-team .metrics-sales-amount {
+    color: var(--ink);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums lining-nums;
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+  }
+}
