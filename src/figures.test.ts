@@ -1,5 +1,5 @@
-import { Request, Response, test, equal } from "@elements/app";
-import { configure } from "./configure";
+import { Request, Response, session, test, equal } from "@elements/app";
+import { MetricsSalesHooks, MetricsSalesOptions, configure as setHooks } from "./configure";
 import { Sample, sampleDeals } from "./fixtures";
 import { ClosedDeal, Day, OpenDeal } from "./models";
 import loadForecast from "./pages/forecast";
@@ -20,6 +20,16 @@ import { today } from "./services";
  */
 
 const RES = {} as Response;
+
+/*
+ * Sets the package up as an app does and signs a user in, because the
+ * package refuses a request with no user before it asks a hook. A test
+ * starts with nobody signed in. signed-out.test.ts tests that refusal.
+ */
+function configure(opts?: MetricsSalesOptions, fns?: MetricsSalesHooks): void {
+  session.login("019b0000-0000-7000-8000-0000000000a1");
+  setHooks(opts, fns);
+}
 
 const LINKS = {
   overview: "/sales",

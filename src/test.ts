@@ -1,5 +1,5 @@
-import { NotFoundError, Request, Response, test, equal } from "@elements/app";
-import { configure } from "./configure";
+import { NotFoundError, Request, Response, session, test, equal } from "@elements/app";
+import { MetricsSalesHooks, MetricsSalesOptions, configure as setHooks } from "./configure";
 import { addDays, closedDeal, entered, lostDeal, openDeal } from "./fixtures";
 import { addMonths, firstDayOf, lastDayOf, monthOf } from "./metrics";
 import { MetricsSalesAction, OpenDeal, SalesFacts } from "./models";
@@ -15,6 +15,16 @@ import { forecast, overview, quarterStartOf, staleDeals, today, yearStartOf } fr
 
 /* A page's load function is given a response. The pages do not use it. */
 const RES = {} as Response;
+
+/*
+ * Sets the package up as an app does and signs a user in, because the
+ * package refuses a request with no user before it asks a hook. A test
+ * starts with nobody signed in. signed-out.test.ts tests that refusal.
+ */
+function configure(opts?: MetricsSalesOptions, fns?: MetricsSalesHooks): void {
+  session.login("019b0000-0000-7000-8000-0000000000a1");
+  setHooks(opts, fns);
+}
 
 /* The links of each page, as an app's wrapper template passes them, with
    values no code of the package would write. */

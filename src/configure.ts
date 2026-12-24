@@ -1,4 +1,4 @@
-import { ForbiddenError } from "@elements/app";
+import { ForbiddenError, session } from "@elements/app";
 import { ClosedDeal, Day, MetricsSalesAction, OpenDeal, OwnerName, StageChange } from "./models";
 
 /**
@@ -86,7 +86,9 @@ export function metricsSalesOptions(): Required<MetricsSalesOptions> {
  * missing hook, and a hook that returns nothing, false or any other value,
  * refuses with a ForbiddenError. An error the hook throws passes through
  * unchanged. The hook's answer is waited for, so a hook that reads the
- * user's roles from the database refuses before anything is loaded.
+ * user's roles from the database refuses before anything is loaded. With
+ * nobody signed in the package refuses with a ForbiddenError and does not
+ * call the hook.
  *
  * @server
  * @redirect to=authorizeAsync
@@ -95,8 +97,20 @@ export function authorize(action: MetricsSalesAction): void {
   throw new Error("@elements/metrics-sales: authorize() is called through authorizeAsync().");
 }
 
+/*
+ * The actions a person takes with no session. The package has none: every
+ * page is for a signed-in person.
+ */
+const PUBLIC_ACTIONS: ReadonlySet<MetricsSalesAction> = new Set<MetricsSalesAction>();
+
 /** @server */
 export async function authorizeAsync(action: MetricsSalesAction): Promise<void> {
+  // Nobody is signed in, so the package refuses and the hook is not asked:
+  // a hook never decides for a request that has no user.
+  if (!PUBLIC_ACTIONS.has(action) && !session.isLoggedIn()) {
+    throw new ForbiddenError();
+  }
+
   if (!hooks.authorize) {
     throw new ForbiddenError(
       "@elements/metrics-sales: pass an authorize function to metricsSales.configure() to allow access.",
