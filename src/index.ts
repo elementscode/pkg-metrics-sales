@@ -40,4 +40,15 @@ export {
   weightedOf,
   wonByMonthOf,
 } from "./metrics";
+export {
+  MonthRow,
+  StatementColumn,
+  StatementRow,
+  columnsOf,
+  forecastRows,
+  monthRows,
+  ownerMonthRows,
+  ownerRows,
+  statementNote,
+} from "./statement";
 export { forecast, loadFacts, overview, quarterStartOf, staleDeals, today, yearStartOf } from "./services";

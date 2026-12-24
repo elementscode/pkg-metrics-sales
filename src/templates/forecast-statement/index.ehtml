@@ -86,10 +86,10 @@ function cellsOf(row: StatementRow, columns: StatementColumn[]): Cell[] {
             <TableHead class="metrics-sales-statement-label" rowspan={2}>
               <span class="sr-only">{label}</span>
             </TableHead>
-            <TableHead e:for={quarter of forecast.quarters} scope="colgroup" colspan={4} align="end">
+            <TableHead e:for={quarter of forecast.quarters} scope="colgroup" colspan={4}>
               <span class="metrics-sales-statement-quarter">
-                <Badge e:if={quarter.current} variant="neutral">This quarter</Badge>
                 <span>{quarterName(quarter.quarter)}</span>
+                <Badge e:if={quarter.current} variant="neutral">This quarter</Badge>
               </span>
             </TableHead>
           </tr>

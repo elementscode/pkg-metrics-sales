@@ -74,7 +74,8 @@
   }
 
   /* The name of a quarter over its three months and its sum, with the mark
-     of the quarter of today before it. */
+     of the quarter of today after it. It starts at the group's first
+     month, so it is in view on a phone before the months are scrolled. */
   .metrics-sales-statement-quarter {
     display: inline-flex;
     align-items: center;

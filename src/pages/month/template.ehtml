@@ -15,6 +15,10 @@ import { MonthStatement } from "../../templates/month-statement";
    query string. */
 type TableName = "won" | "open";
 
+/* The id of each table's frame. The address of a page of a table names
+   its frame, so the browser opens that page with the table in view. */
+const TABLE_IDS: Record<TableName, string> = { won: "metrics-sales-won", open: "metrics-sales-expected" };
+
 /* The link to a page of one table, with the page of the other kept: a
    query on the address the browser is at. With both tables on their first
    page the query is empty, and "?" alone is that address with no query. */
@@ -27,7 +31,7 @@ function pageQuery(data: MonthData, table: TableName, page: number): string {
     .filter(([, each]) => each > 1)
     .map(([name, each]) => `${name}=${each}`);
 
-  return `?${query.join("&")}`;
+  return `?${query.join("&")}#${TABLE_IDS[table]}`;
 }
 
 /* An amount of a table: with its cents only when it is not a whole unit. */
@@ -97,6 +101,8 @@ function statementNote(data: MonthData): string {
     </div>
 
     <TableFrame
+      id={TABLE_IDS.won}
+      class="metrics-sales-month-table"
       title="Won"
       description="The deals closed as won in this month, the latest first."
       page={data.won.page}
@@ -134,6 +140,8 @@ function statementNote(data: MonthData): string {
     </TableFrame>
 
     <TableFrame
+      id={TABLE_IDS.open}
+      class="metrics-sales-month-table"
       title="Expected to Close"
       description="The open deals whose expected close day is in this month, the soonest first."
       page={data.expected.page}

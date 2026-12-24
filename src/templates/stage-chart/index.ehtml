@@ -43,8 +43,8 @@ function nameRoom(stages: StagePipeline[]): number {
 /**
  * The open deals of each stage as horizontal bars, the first stage of the
  * pipeline at the top, each bar with its amount written after it. `stages`
- * is what pipelineByStageOf returns. The chart is one row taller for each
- * stage.
+ * is what pipelineByStageOf returns. The chart is as tall as the won chart,
+ * and taller with more than six stages.
  */
 <StageChart (
   stages: StagePipeline[],
@@ -61,6 +61,6 @@ function nameRoom(stages: StagePipeline[]): number {
     labels={{ position: "right", formatter: (value: number) => compact(currency).format(value) }}
     tooltip={{ formatter: (value: unknown) => whole(currency).format(Number(value)) }}
     margin={{ right: 56 }}
-    style={`height: ${Math.max(4, stages.length) * 2.5 + 1}rem`}
+    style={`height: ${Math.max(16, stages.length * 2.5 + 1)}rem`}
   />
 </StageChart>

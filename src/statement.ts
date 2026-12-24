@@ -70,7 +70,7 @@ export interface StatementColumn {
   /** The month, or null for the column of a quarter's sum. */
   month: Month | null;
 
-  /** The column's heading, "Dec 26" or "Quarter", and its title in words. */
+  /** The column's heading, "Dec 26" or "Total", and its title in words. */
   label: string;
   title: string;
 
@@ -98,7 +98,7 @@ export function columnsOf(forecast: Forecast): StatementColumn[] {
       return { month: each.month, label: monthName(each.month), title: monthLong(each.month), current: each.current };
     });
 
-    return [...months, { month: null, label: "Quarter", title: quarterName(quarter.quarter), current: false }];
+    return [...months, { month: null, label: "Total", title: quarterName(quarter.quarter), current: false }];
   });
 }
 

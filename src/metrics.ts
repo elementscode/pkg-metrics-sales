@@ -59,9 +59,9 @@ export const ABOUT = {
   weightedPipeline:
     "Each open deal's amount multiplied by the chance its stage usually closes, added up. A $10,000 deal in a stage that closes 40% of the time counts as $4,000.",
   wonThisMonth:
-    "Deals your team closed as won from the first of this month through today, at their full amounts. The change is against the whole of last month.",
+    "Deals your team closed as won from the first of this month through today, at their full amounts. The change is against the full month before.",
   wonThisQuarter:
-    "Deals your team closed as won from the first day of this calendar quarter through today, at their full amounts. The change is against the whole of last quarter.",
+    "Deals your team closed as won from the first day of this calendar quarter through today, at their full amounts. The change is against the full quarter before.",
   winRate:
     "Of the deals that closed this quarter, the share your team won: deals won divided by deals won plus deals lost. Open deals are left out. The note gives the same share by amount.",
   averageWon:
@@ -82,8 +82,6 @@ export const ABOUT = {
     "The open deals in each stage today, at their full amounts, in the order a deal moves through the stages.",
   wonByMonth:
     "The full amounts of the deals won in each of the last 12 calendar months, this month included. This month counts up to today.",
-  byOwner:
-    "Each person's open deals today, at full and weighted amounts, beside what they won this calendar quarter and the share of their closed deals that were won.",
   conversion:
     "Of the deals that entered each stage in the last 12 calendar months, the share that later reached a later stage or were won. Deals that entered recently may still move on.",
   lossReasons:

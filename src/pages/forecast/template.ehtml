@@ -16,11 +16,11 @@ function ownerValue(ownerId: string | null): string {
   return ownerId ?? NO_OWNER;
 }
 
-/* The choices of the owner filter: the whole team, then each owner. */
+/* The choices of the owner filter: every owner together, then each owner. */
 function ownerOptions(data: ForecastData): { value: string; label: string }[] {
   const owners = data.owners.map((each) => ({ value: ownerValue(each.ownerId), label: each.ownerName }));
 
-  return [{ value: "", label: "Whole team" }, ...owners];
+  return [{ value: "", label: "All owners" }, ...owners];
 }
 
 /* The title of the statement: whose forecast it is. */

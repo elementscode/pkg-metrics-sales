@@ -154,7 +154,7 @@ export function sampleDeals(asOf: Day, deals: number = 320, seed: number = 7): S
     const ownerId = pick(OWNERS).id;
     const amountCents = between(4, 60) * 50000;
     const createdOn = addDays(asOf, -between(0, 364));
-    const expected = next() < 0.05 ? null : addDays(createdOn, between(40, 130));
+    const expected = next() < 0.05 ? null : addDays(createdOn, between(30, 120));
     let day = createdOn;
     let closed = false;
 
@@ -164,7 +164,8 @@ export function sampleDeals(asOf: Day, deals: number = 320, seed: number = 7): S
       const leavesOn = addDays(day, between(6, 28));
 
       if (leavesOn > asOf) {
-        const lastActivityOn = next() < 0.06 ? null : addDays(asOf, -Math.min(between(0, 55), daysFrom(day, asOf)));
+        const quiet = Math.min(between(0, 45), daysFrom(createdOn, asOf));
+        const lastActivityOn = next() < 0.06 ? null : addDays(asOf, -quiet);
 
         sample.open.push({
           id,

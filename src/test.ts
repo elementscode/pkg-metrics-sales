@@ -316,8 +316,9 @@ test("metrics-sales", () => {
 
     const hrefs = hrefsOf(new OverviewPage({ data: last, links: NO_LINKS }).toHtml());
 
-    equal(hrefs.includes("?stale=2"), true);
-    equal(hrefs.includes("?"), true);
+    // The address of a page names the list, so the browser keeps it in view.
+    equal(hrefs.includes("?stale=2#metrics-sales-stale"), true);
+    equal(hrefs.includes("?#metrics-sales-stale"), true);
     equal(hrefs.every((href) => href.startsWith("?")), true);
   });
 
@@ -449,7 +450,7 @@ test("metrics-sales", () => {
 
     const page = new MonthPage({ data: second, links: MONTH_LINKS }).toHtml();
 
-    equal(hrefsOf(page).includes("?"), true);
+    equal(hrefsOf(page).includes("?#metrics-sales-expected"), true);
     equal(page.includes("No deal was won in this month."), true);
   });
 

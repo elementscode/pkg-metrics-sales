@@ -67,7 +67,10 @@ function ownerColumns(data: TeamData): Column<OwnerTotals>[] {
       backText="Sales"
     />
 
-    <TableFrame title="By Owner" description={`${ABOUT.byOwner} Click a heading to sort.`}>
+    <TableFrame
+      title="By Owner"
+      description={`Open deals as of today. Won and win rate are for ${quarterName(data.quarter)} so far. Click a heading to sort.`}
+    >
       <Empty e:if={data.owners.length === 0} class="flex-none" title="No deals yet."
              description="A person appears here when they own an open deal or close one this quarter." />
 

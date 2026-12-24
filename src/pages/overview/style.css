@@ -34,10 +34,15 @@
     white-space: nowrap;
   }
 
-  /* The pages of the stale deals, under the list at its end. */
+  /* The address of a page of the stale deals names their card, so the
+     browser opens the page with the list in view, a little under the top
+     of the window. */
+  .metrics-sales-anchor {
+    scroll-margin-top: var(--space-4);
+  }
+
+  /* The pages of the stale deals, under the list. */
   .metrics-sales-stale-pages {
-    display: flex;
-    justify-content: flex-end;
     margin-block-start: var(--space-4);
   }
 

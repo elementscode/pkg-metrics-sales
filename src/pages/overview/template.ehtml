@@ -104,10 +104,14 @@ function wonChartNote(links: OverviewLinks): string {
   return links.month === null ? "The last 12 months." : "The last 12 months. Click a month to open it.";
 }
 
+/* The id of the stale deals' card. The address of a page of the list names
+   it, so the browser opens that page with the list in view. */
+const STALE_ID = "metrics-sales-stale";
+
 /* The link to a page of the stale deals: a query on the address the
    browser is at. "?" alone is that address with no query. */
 function stalePage(page: number): string {
-  return page > 1 ? `?stale=${page}` : "?";
+  return page > 1 ? `?stale=${page}#${STALE_ID}` : `?#${STALE_ID}`;
 }
 
 /**
@@ -239,7 +243,7 @@ function stalePage(page: number): string {
       </Card>
     </div>
 
-    <Card>
+    <Card id={STALE_ID} class="metrics-sales-anchor">
       <CardHeader>
         <CardTitle><InfoTitle title="Stale Deals" about={aboutStaleDeals(data.staleDays)} /></CardTitle>
         <CardDescription e:if={data.stale.total > 0}>{staleNote(data)}</CardDescription>
