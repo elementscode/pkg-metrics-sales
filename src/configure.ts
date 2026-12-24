@@ -1,4 +1,4 @@
-import { ForbiddenError, session } from "@elements/app";
+import { AuthError, ForbiddenError, session } from "@elements/app";
 import { ClosedDeal, Day, MetricsSalesAction, OpenDeal, OwnerName, SalesRequest, StageChange } from "./models";
 
 /**
@@ -92,8 +92,8 @@ export function metricsSalesOptions(): Required<MetricsSalesOptions> {
  * refuses with a ForbiddenError. An error the hook throws passes through
  * unchanged. The hook's answer is waited for, so a hook that reads the
  * user's roles from the database refuses before anything is loaded. With
- * nobody signed in the package refuses with a ForbiddenError and does not
- * call the hook. about names the owner the page is limited to, and a call
+ * nobody signed in the package throws an AuthError, which an app's guard
+ * sends to sign in, and does not call the hook. about names the owner the page is limited to, and a call
  * with none is about every owner's deals.
  *
  * @server
@@ -117,7 +117,7 @@ export async function authorizeAsync(action: MetricsSalesAction, about: SalesReq
   // Nobody is signed in, so the package refuses and the hook is not asked:
   // a hook never decides for a request that has no user.
   if (!PUBLIC_ACTIONS.has(action) && !session.isLoggedIn()) {
-    throw new ForbiddenError();
+    throw new AuthError();
   }
 
   if (!hooks.authorize) {
