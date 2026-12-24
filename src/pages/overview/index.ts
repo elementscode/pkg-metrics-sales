@@ -85,7 +85,7 @@ export interface OverviewLinks {
  * @server
  */
 export default function load(req: Request, res: Response, options: PageOptions = {}): OverviewData {
-  authorize(MetricsSalesAction.Read);
+  authorize(MetricsSalesAction.Read, { ownerId: options.ownerId ?? null });
 
   const asOf = today();
   const staleDays = options.staleDays ?? STALE_DAYS;

@@ -61,7 +61,7 @@ export interface TeamLinks {
  * @server
  */
 export default function load(req: Request, res: Response, options: PageOptions = {}): TeamData {
-  authorize(MetricsSalesAction.Read);
+  authorize(MetricsSalesAction.Read, { ownerId: options.ownerId ?? null });
 
   const asOf = today();
   const fromDay = yearStartOf(asOf);

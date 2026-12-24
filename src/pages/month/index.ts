@@ -56,7 +56,7 @@ export interface MonthLinks {
  * @server
  */
 export default function load(req: Request, res: Response, options: PageOptions = {}): MonthData {
-  authorize(MetricsSalesAction.Read);
+  authorize(MetricsSalesAction.Read, { ownerId: options.ownerId ?? null });
 
   const month = String(req.params?.month ?? "");
 

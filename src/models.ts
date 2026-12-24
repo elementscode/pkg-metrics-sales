@@ -4,6 +4,20 @@ export enum MetricsSalesAction {
   Read,
 }
 
+/**
+ * What the authorize hook is told with the action: whose deals the page
+ * reads, so an app can let a rep read their own numbers and a manager
+ * everyone's.
+ */
+export interface SalesRequest {
+  /**
+   * The owner the app's page limited the page to, which is the `ownerId`
+   * it passed to the page's load function. null is a page of every owner's
+   * deals.
+   */
+  ownerId: string | null;
+}
+
 /** A calendar day, written "2026-12-22". */
 export type Day = string;
 

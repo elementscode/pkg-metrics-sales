@@ -63,7 +63,7 @@ export interface ForecastLinks {
  * @server
  */
 export default function load(req: Request, res: Response, options: PageOptions = {}): ForecastData {
-  authorize(MetricsSalesAction.Read);
+  authorize(MetricsSalesAction.Read, { ownerId: options.ownerId ?? null });
 
   const asOf = today();
   const facts = loadFacts(quarterStartOf(asOf), asOf, false, options.ownerId);

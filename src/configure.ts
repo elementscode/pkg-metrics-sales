@@ -1,5 +1,5 @@
 import { ForbiddenError, session } from "@elements/app";
-import { ClosedDeal, Day, MetricsSalesAction, OpenDeal, OwnerName, StageChange } from "./models";
+import { ClosedDeal, Day, MetricsSalesAction, OpenDeal, OwnerName, SalesRequest, StageChange } from "./models";
 
 /**
  * Plain values from the app's config.jsoc, passed as `config.metricsSales`.
@@ -20,8 +20,13 @@ export interface MetricsSalesHooks {
    * the action and returns true to allow it. Any other answer refuses:
    * nothing, false, or a thrown error. Each page's load calls it first with
    * `MetricsSalesAction.Read`. With no `authorize` passed, it refuses.
+   *
+   * `about.ownerId` is the owner the app's page limited the page to, and
+   * null for a page of every owner's deals. A hook that allows a rep only
+   * `about.ownerId === session.userId()` gives the rep their own numbers
+   * and refuses a page of the whole team.
    */
-  authorize?: (action: MetricsSalesAction) => boolean | Promise<boolean>;
+  authorize?: (action: MetricsSalesAction, about: SalesRequest) => boolean | Promise<boolean>;
 
   /**
    * Returns every deal that is open now: not won and not lost. It is given
@@ -88,14 +93,18 @@ export function metricsSalesOptions(): Required<MetricsSalesOptions> {
  * unchanged. The hook's answer is waited for, so a hook that reads the
  * user's roles from the database refuses before anything is loaded. With
  * nobody signed in the package refuses with a ForbiddenError and does not
- * call the hook.
+ * call the hook. about names the owner the page is limited to, and a call
+ * with none is about every owner's deals.
  *
  * @server
  * @redirect to=authorizeAsync
  */
-export function authorize(action: MetricsSalesAction): void {
+export function authorize(action: MetricsSalesAction, about: SalesRequest = EVERYONE): void {
   throw new Error("@elements/metrics-sales: authorize() is called through authorizeAsync().");
 }
+
+/* What authorize is told for a page of every owner's deals. */
+const EVERYONE: SalesRequest = { ownerId: null };
 
 /*
  * The actions a person takes with no session. The package has none: every
@@ -104,7 +113,7 @@ export function authorize(action: MetricsSalesAction): void {
 const PUBLIC_ACTIONS: ReadonlySet<MetricsSalesAction> = new Set<MetricsSalesAction>();
 
 /** @server */
-export async function authorizeAsync(action: MetricsSalesAction): Promise<void> {
+export async function authorizeAsync(action: MetricsSalesAction, about: SalesRequest = EVERYONE): Promise<void> {
   // Nobody is signed in, so the package refuses and the hook is not asked:
   // a hook never decides for a request that has no user.
   if (!PUBLIC_ACTIONS.has(action) && !session.isLoggedIn()) {
@@ -117,7 +126,7 @@ export async function authorizeAsync(action: MetricsSalesAction): Promise<void> 
     );
   }
 
-  if ((await hooks.authorize(action)) !== true) {
+  if ((await hooks.authorize(action, { ownerId: about.ownerId ?? null })) !== true) {
     throw new ForbiddenError();
   }
 }
