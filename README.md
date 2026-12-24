@@ -3,12 +3,13 @@
 A sales team's numbers on four pages: open and weighted pipeline, a forecast
 by month and by owner, what was won this month and this quarter, win rate,
 average won deal, sales cycle, conversion by stage, stale deals and loss
-reasons. The package has no table and imports no other `@elements` package
-but `@elements/app` and `@elements/ui`. The app passes hooks that return its
-deals, and the package computes every number from those rows.
+reasons. The app passes hooks that return its deals, and the package
+computes every number from those rows.
 
-It does not store deals, compute commission or compare a forecast with a
-quota. Its forecast predicts with nothing but each open deal's `probability`.
+Its page: https://elements.dev/packages/@elements/metrics-sales
+
+`@elements/crm-deals` keeps the deals. The forecast weights each open deal's
+amount by the deal's `probability`.
 
 Money is an integer number of cents. A day is written `"2026-12-22"`, a
 month `"2026-12"`, a quarter `"2026-Q4"`, and a rate is a fraction: `0.05`
