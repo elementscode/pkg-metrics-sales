@@ -1,13 +1,29 @@
 import { Request, Response } from "@elements/app";
 import { authorize, metricsSalesOptions } from "../../configure";
 import { conversionOf, lossReasonsOf, ownerTotalsOf, quarterOf } from "../../metrics";
-import { Day, LossReason, MetricsSalesAction, OwnerTotals, Quarter, StageConversion } from "../../models";
-import { loadFacts, today, yearStartOf } from "../../services";
+import {
+  Day,
+  LossReason,
+  MetricsSalesAction,
+  OwnerName,
+  OwnerTotals,
+  PageOptions,
+  Quarter,
+  StageConversion,
+} from "../../models";
+import { limitedTo, loadFacts, today, yearStartOf } from "../../services";
 
 /** What the team page shows, as its load function returns it. */
 export interface TeamData {
   /** The page's title, for the app's <title>. */
   title: string;
+
+  /**
+   * The owner every number is limited to, or null for the whole team. The
+   * table then has that owner's row alone, and the conversion and the loss
+   * reasons count that owner's deals.
+   */
+  limitedTo: OwnerName | null;
 
   /** The day the numbers are read on, and its calendar quarter. */
   asOf: Day;
@@ -44,15 +60,17 @@ export interface TeamLinks {
  *
  * @server
  */
-export default function load(req: Request, res: Response): TeamData {
+export default function load(req: Request, res: Response, options: PageOptions = {}): TeamData {
   authorize(MetricsSalesAction.Read);
 
   const asOf = today();
   const fromDay = yearStartOf(asOf);
-  const facts = loadFacts(fromDay, asOf, true);
+  const facts = loadFacts(fromDay, asOf, true, options.ownerId);
+  const owner = limitedTo(facts, options.ownerId);
 
   return {
-    title: "Team",
+    title: owner === null ? "Team" : `Results of ${owner.name}`,
+    limitedTo: owner,
     asOf,
     quarter: quarterOf(asOf),
     currency: metricsSalesOptions().currency,

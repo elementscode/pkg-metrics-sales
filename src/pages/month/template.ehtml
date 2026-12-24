@@ -76,25 +76,26 @@ function statementNote(data: MonthData): string {
     </PageHeader>
 
     <div class="metrics-sales-month-row">
-      <div class="metrics-sales-month-statements">
+      <div class={["metrics-sales-month-statements", data.limitedTo !== null && "is-one"]}>
         <Card>
           <CardHeader>
             <CardTitle><InfoTitle title="Forecast" about={ABOUT.forecast} /></CardTitle>
             <CardDescription>{statementNote(data)}</CardDescription>
           </CardHeader>
           <CardContent>
-            <MonthStatement rows={monthRows(data.figures, data.currency)} label={`Forecast of ${data.title}`} />
+            <MonthStatement rows={monthRows(data.figures, data.currency)}
+                            label={`Forecast of ${monthLong(data.month)}`} />
           </CardContent>
         </Card>
 
-        <Card>
+        <Card e:if={data.limitedTo === null}>
           <CardHeader>
             <CardTitle><InfoTitle title="By Owner" about={ABOUT.forecastByOwner} /></CardTitle>
             <CardDescription>Each person's forecast for the month, and the deals behind it.</CardDescription>
           </CardHeader>
           <CardContent>
             <MonthStatement rows={ownerMonthRows(data.owners, data.figures, data.currency)}
-                            label={`Forecast of ${data.title} by owner`} />
+                            label={`Forecast of ${monthLong(data.month)} by owner`} />
           </CardContent>
         </Card>
       </div>

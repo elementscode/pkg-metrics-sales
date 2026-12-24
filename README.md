@@ -171,14 +171,14 @@ exports the tag. Each `load` checks `MetricsSalesAction.Read`.
 is `(id: string) => string`, given the `id` of a deal, for the app's page of
 one deal. `overview`, `forecast` and `team` are a `string`.
 
-`load` of `overview` takes a third argument, `staleDays`, the days without
-activity after which an open deal is stale. It is 30 when left out:
-`load(req, res, 14)`. The page reads the query `stale`, a page of 8 stale
-deals. The forecast page reads `owner`, an owner's id, or `none` for the
-deals nobody owns. The month page reads `won` and `open`, each a page of 25
-rows, and its `load` throws a `NotFoundError` when `req.params.month` is not
-a month with a page: a month more than 11 months back, or after both the
-forecast's last month and the latest expected close day.
+Each `load` takes `PageOptions` as a third argument, as in `load(req, res,
+{ ownerId, staleDays: 14 })`. `ownerId` limits every number to one owner's
+deals: the title names the owner, and the page has no other owner's row.
+`staleDays`, read by `overview`, is 30 when left out. The overview reads the
+query `stale`, a page of 8 stale deals, and the forecast page `owner`, an
+owner's id or `none`. The month page reads `won` and `open`, each a page of
+25 rows, and its `load` throws a `NotFoundError` for a month more than 11
+months back, or after both the forecast's last month and the last expected close.
 
 ## Metrics
 

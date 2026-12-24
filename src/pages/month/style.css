@@ -21,6 +21,12 @@
     align-items: stretch;
   }
 
+  /* A page limited to one owner has no card by owner, and the month's
+     forecast is as wide as the tables under it. */
+  .metrics-sales-month-statements.is-one {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   /* The address of a page of a table names the table's frame, so the
      browser opens the page with the table in view, a little under the top
      of the window. */

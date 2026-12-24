@@ -40,6 +40,8 @@ function ownerQuery(ownerId: string | null): string {
  * The whole content of the forecast page: the way back to the overview,
  * the forecast by month as a statement, for the whole team or for the
  * owner the filter names, and the forecast of every owner side by side.
+ * A page the app limited to one owner has that owner's statement alone,
+ * with no filter and no other owner.
  * data is what the page's load function returns. links gives the address
  * of the overview page and of a month's page in the app. With links.month
  * null the names of the months are text with no link.
@@ -62,9 +64,9 @@ function ownerQuery(ownerId: string | null): string {
         <CardDescription>{statementNote(data.forecast, data.currency)}</CardDescription>
       </CardHeader>
       <CardContent class="stack is-md">
-        <ToolbarForm label="Choose whose forecast to show">
+        <ToolbarForm e:if={data.limitedTo === null} label="Choose whose forecast to show">
           <NativeSelect name="owner" value={data.owner} options={ownerOptions(data)} aria-label="Owner" />
-          <Button slot="actions" type="submit" variant="outline">Show</Button>
+          <Button slot="actions" type="submit" variant="outline">Filter</Button>
         </ToolbarForm>
 
         <ForecastStatement

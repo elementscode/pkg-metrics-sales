@@ -2,13 +2,16 @@ import { NotFoundError, Request, Response } from "@elements/app";
 import { authorize, metricsSalesOptions } from "../../configure";
 import { monthLong } from "../../format";
 import { firstDayOf, isMonth, lastDayOf, monthDetailOf, pageOf } from "../../metrics";
-import { ExpectedDeal, MetricsSalesAction, MonthDetail, Paged, WonDeal } from "../../models";
-import { loadFacts, today } from "../../services";
+import { ExpectedDeal, MetricsSalesAction, MonthDetail, OwnerName, PageOptions, Paged, WonDeal } from "../../models";
+import { limitedTo, loadFacts, today } from "../../services";
 
 /** What the month page shows, as its load function returns it. */
 export interface MonthData extends Omit<MonthDetail, "won" | "expected"> {
   /** The page's title, for the app's <title>: the month, as in "August 2026". */
   title: string;
+
+  /** The owner every number is limited to, or null for the whole team. The page then has no table by owner. */
+  limitedTo: OwnerName | null;
   currency: string;
 
   /** One page of the deals won in the month, the latest first. */
@@ -52,7 +55,7 @@ export interface MonthLinks {
  *
  * @server
  */
-export default function load(req: Request, res: Response): MonthData {
+export default function load(req: Request, res: Response, options: PageOptions = {}): MonthData {
   authorize(MetricsSalesAction.Read);
 
   const month = String(req.params?.month ?? "");
@@ -61,15 +64,19 @@ export default function load(req: Request, res: Response): MonthData {
     throw new NotFoundError(`There are no sales metrics for the month "${month}".`);
   }
 
-  const detail = monthDetailOf(loadFacts(firstDayOf(month), lastDayOf(month)), month, today());
+  const facts = loadFacts(firstDayOf(month), lastDayOf(month), false, options.ownerId);
+  const detail = monthDetailOf(facts, month, today());
 
   if (detail === null) {
     throw new NotFoundError(`There are no sales metrics for the month "${month}".`);
   }
 
+  const owner = limitedTo(facts, options.ownerId);
+
   return {
     ...detail,
-    title: monthLong(detail.month),
+    title: owner === null ? monthLong(detail.month) : `${monthLong(detail.month)}, ${owner.name}`,
+    limitedTo: owner,
     currency: metricsSalesOptions().currency,
     won: pageOf(detail.won, Number(req.query?.won) || 1),
     expected: pageOf(detail.expected, Number(req.query?.open) || 1),

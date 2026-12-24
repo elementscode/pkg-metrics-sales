@@ -91,6 +91,22 @@ export interface OwnerName {
 }
 
 /**
+ * What an app's page passes to a page's load function as its third
+ * argument. Each is left out for the usual page.
+ *
+ * - ownerId limits every number of the page to the deals of one owner, for
+ *   a page a person opens to see their own pipeline, forecast and stale
+ *   deals. The page's title names the owner, and the page has no owner
+ *   filter and no row of another owner.
+ * - staleDays is the days without activity after which an open deal is
+ *   stale, 30 when left out. Only the overview reads it.
+ */
+export interface PageOptions {
+  ownerId?: string;
+  staleDays?: number;
+}
+
+/**
  * Everything the metrics are computed from: what the hooks returned for
  * one page. changes is null in an app that passes no `stageChanges` hook.
  */

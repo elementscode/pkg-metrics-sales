@@ -10,7 +10,7 @@ import {
   quarterOf,
   staleDealsOf,
 } from "./metrics";
-import { Day, Forecast, Overview, SalesFacts, StaleDeal } from "./models";
+import { Day, Forecast, OwnerName, Overview, SalesFacts, StaleDeal } from "./models";
 
 /**
  * Each function here asks the app's hooks for deals and returns one
@@ -49,25 +49,54 @@ export function quarterStartOf(asOf: Day): Day {
  * from fromDay to toDay, `owners` for the names of the owners of those
  * deals, and `stageChanges` for the same days when withChanges is true.
  *
+ * With an ownerId the facts are that owner's alone: the hooks are asked
+ * the same questions, and every deal of another owner, and every stage
+ * change of such a deal, is left out before anything is counted. `owners`
+ * is then asked for that one id.
+ *
  * @server
  */
-export function loadFacts(fromDay: Day, toDay: Day, withChanges: boolean = false): SalesFacts {
-  const open = openDealRows();
-  const closed = closedDealRows(fromDay, toDay);
-  const ids = new Set<string>();
+export function loadFacts(
+  fromDay: Day,
+  toDay: Day,
+  withChanges: boolean = false,
+  ownerId: string | undefined = undefined,
+): SalesFacts {
+  const limited = ownerId !== undefined;
+  const open = openDealRows().filter((each) => !limited || each.ownerId === ownerId);
+  const closed = closedDealRows(fromDay, toDay).filter((each) => !limited || each.ownerId === ownerId);
+  const ids = new Set<string>(limited ? [ownerId] : []);
+  const dealIds = new Set<string>();
 
   for (const deal of [...open, ...closed]) {
+    dealIds.add(deal.id);
+
     if (deal.ownerId !== null) {
       ids.add(deal.ownerId);
     }
   }
 
+  const changes = withChanges ? stageChangeRows(fromDay, toDay) : null;
+
   return {
     open,
     closed,
-    changes: withChanges ? stageChangeRows(fromDay, toDay) : null,
+    changes: changes !== null && limited ? changes.filter((each) => dealIds.has(each.dealId)) : changes,
     owners: ownerRows([...ids]),
   };
+}
+
+/**
+ * The owner a page is limited to, with the name the pages write, or null
+ * for a page of the whole team. An owner the app's `owners` hook gave no
+ * name is written as the id.
+ */
+export function limitedTo(facts: SalesFacts, ownerId: string | undefined): OwnerName | null {
+  if (ownerId === undefined) {
+    return null;
+  }
+
+  return facts.owners.find((each) => each.id === ownerId) ?? { id: ownerId, name: ownerId };
 }
 
 /**

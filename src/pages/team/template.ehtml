@@ -62,14 +62,14 @@ function ownerColumns(data: TeamData): Column<OwnerTotals>[] {
   <div class="metrics-sales-team stack is-xl">
     <PageHeader
       title={data.title}
-      description={`Each person's pipeline and results as of ${dayName(data.asOf)}.`}
+      description={`${data.limitedTo === null ? "Each person's pipeline" : "Pipeline"} and results as of ${dayName(data.asOf)}.`}
       backHref={links.overview}
       backText="Sales"
     />
 
     <TableFrame
-      title="By Owner"
-      description={`Open deals as of today. Won and win rate are for ${quarterName(data.quarter)} so far. Click a heading to sort.`}
+      title={data.limitedTo === null ? "By Owner" : "Totals"}
+      description={`Open deals as of today. Won and win rate are for ${quarterName(data.quarter)} so far.${data.limitedTo === null ? " Click a heading to sort." : ""}`}
     >
       <Empty e:if={data.owners.length === 0} class="flex-none" title="No deals yet."
              description="A person appears here when they own an open deal or close one this quarter." />

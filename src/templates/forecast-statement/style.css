@@ -19,13 +19,16 @@
     font-size: var(--text-sm);
   }
 
-  /* Every column of figures has one width, the longest figure's, which the
-     template works out, so the figures of a column end at one edge and the
-     columns are evenly spaced. */
+  /* Every column of figures asks for one width, the longest figure's with
+     a character to spare, which the template works out, so the figures of
+     a column end at one edge and the columns are evenly spaced. Beside a
+     long name the columns give up that spare room, down to most of the
+     width, before the table is wider than its card and scrolls. */
   .metrics-sales-statement .is-months th,
   .metrics-sales-statement td {
     box-sizing: content-box;
-    min-width: var(--metrics-sales-statement-figure);
+    width: var(--metrics-sales-statement-figure);
+    min-width: calc(var(--metrics-sales-statement-figure) * 0.8);
     font-variant-numeric: tabular-nums lining-nums;
   }
 

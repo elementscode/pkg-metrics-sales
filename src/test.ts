@@ -282,7 +282,7 @@ test("metrics-sales", () => {
 
     equal(loadOverview(request(), RES).stale.total, 0);
 
-    const data = loadOverview(request(), RES, 7);
+    const data = loadOverview(request(), RES, { staleDays: 7 });
 
     equal([data.staleDays, data.stale.total], [7, 1]);
     equal(new OverviewPage({ data, links: NO_LINKS }).toHtml().includes("No activity for 10 days."), true);
@@ -528,6 +528,83 @@ test("metrics-sales", () => {
     equal(page.includes("Conversion by Stage"), false);
     equal(page.includes("No deal was lost."), true);
     equal(asked.some((each) => each.startsWith("stageChanges")), false);
+  });
+
+  test("a page limited to one owner counts no deal of another owner in any figure", () => {
+    const now = today();
+    const month = monthOf(now);
+
+    // Every deal of Bo and of nobody has an amount with a 7 in it, and no
+    // deal of Ada has: a 7 in any figure of a page is another owner's money.
+    serve({
+      open: [
+        openDeal("a", { ownerId: "ada", amountCents: 1000000, probability: 50, expectedCloseOn: now }),
+        openDeal("b", { ownerId: "bo", amountCents: 7770000, probability: 100, expectedCloseOn: now }),
+        openDeal("c", { ownerId: null, amountCents: 7700000, probability: 100, expectedCloseOn: now }),
+      ],
+      closed: [
+        closedDeal("w", now, { ownerId: "ada", amountCents: 300000 }),
+        closedDeal("x", now, { ownerId: "bo", amountCents: 7000000 }),
+        { ...lostDeal("l", now, "Timing"), ownerId: "bo", amountCents: 7700000 },
+      ],
+      changes: [entered("a", "Lead", 1, now), entered("b", "Lead", 1, now), entered("x", "Lead", 1, now)],
+      owners: PEOPLE,
+    });
+
+    const options = { ownerId: "ada" };
+    const overviewData = loadOverview(request(), RES, options);
+
+    equal(asked, ["openDeals", `closedDeals ${yearStartOf(now)} ${now}`, "owners ada"]);
+    equal([overviewData.title, overviewData.limitedTo], ["Sales of Ada Okafor", PEOPLE[0]]);
+    equal([overviewData.overview.openDeals, overviewData.overview.openCents], [1, 1000000]);
+    equal([overviewData.overview.wonMonthCents.value, overviewData.overview.thisQuarter.lostDeals], [300000, 0]);
+    equal(overviewData.stages.map((each) => each.openCents), [1000000]);
+    equal(overviewData.months.reduce((sum, each) => sum + each.amountCents, 0), 300000);
+    equal(overviewData.stale.rows.every((each) => each.ownerId === "ada"), true);
+
+    // The query that narrows the team's forecast names another owner, and is not read.
+    const forecastData = loadForecast(request({ owner: "bo" }), RES, options);
+
+    equal([forecastData.title, forecastData.owner, forecastData.owners], ["Forecast of Ada Okafor", "", []]);
+    equal(forecastData.forecast.quarters[0].total.forecastCents, 800000);
+    equal(forecastData.team.quarters[0].total.forecastCents, 800000);
+
+    const monthData = loadMonth(request({}, { month }), RES, options);
+
+    equal([monthData.title.endsWith(", Ada Okafor"), monthData.figures.forecastCents], [true, 800000]);
+    equal(monthData.owners.map((each) => each.ownerId), ["ada"]);
+    equal([monthData.won.rows.map((each) => each.id), monthData.expected.rows.map((each) => each.id)], [["w"], ["a"]]);
+
+    const teamData = loadTeam(request(), RES, options);
+
+    equal([teamData.title, teamData.owners.map((each) => each.ownerId)], ["Results of Ada Okafor", ["ada"]]);
+    equal((teamData.conversion ?? []).map((each) => each.entered), [1]);
+    equal(teamData.reasons, []);
+
+    const pages = [
+      new OverviewPage({ data: overviewData, links: OVERVIEW_LINKS }).toHtml(),
+      new ForecastPage({ data: forecastData, links: FORECAST_LINKS }).toHtml(),
+      new MonthPage({ data: monthData, links: MONTH_LINKS }).toHtml(),
+      new TeamPage({ data: teamData, links: TEAM_LINKS }).toHtml(),
+    ];
+
+    for (const page of pages) {
+      equal(page.includes("Ada Okafor"), true);
+      equal([/\$[\d,]*7/.test(page), page.includes("Bo Lindgren"), page.includes("Unassigned")], [false, false, false]);
+      equal(hrefsOf(page).some((href) => href.includes("owner=")), false);
+    }
+
+    equal([pages[1].includes("Forecast by Owner"), pages[1].includes("All owners")], [false, false]);
+    equal(pages[2].includes("By Owner"), false);
+  });
+
+  test("a page limited to an owner with no deal and no name has zeros and writes the id", () => {
+    serve({ open: [openDeal("b", { ownerId: "bo" })], owners: [] });
+
+    const data = loadOverview(request(), RES, { ownerId: "cy" });
+
+    equal([data.title, data.overview.openDeals, data.overview.openCents], ["Sales of cy", 0, 0]);
+    equal(asked.includes("owners cy"), true);
   });
 
   test("the service functions read the hooks and return the same numbers as the pages", () => {

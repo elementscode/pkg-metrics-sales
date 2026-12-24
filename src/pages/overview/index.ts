@@ -14,17 +14,22 @@ import {
   Forecast,
   MetricsSalesAction,
   Overview,
+  OwnerName,
+  PageOptions,
   Paged,
   StagePipeline,
   StaleDeal,
   WonMonth,
 } from "../../models";
-import { loadFacts, today, yearStartOf } from "../../services";
+import { limitedTo, loadFacts, today, yearStartOf } from "../../services";
 
 /** What the overview page shows, as its load function returns it. */
 export interface OverviewData {
   /** The page's title, for the app's <title>. */
   title: string;
+
+  /** The owner every number is limited to, or null for the whole team. */
+  limitedTo: OwnerName | null;
   overview: Overview;
 
   /** The forecast by month for this calendar quarter and the next. */
@@ -70,23 +75,27 @@ export interface OverviewLinks {
  * asked for the first day of the month eleven months before this one to
  * today.
  *
- * staleDays is the days without activity after which an open deal is
- * stale, 30 unless the app's wrapper passes another number. The list shows
- * eight stale deals to a page, and the page is `stale` in the query
+ * options.staleDays is the days without activity after which an open deal
+ * is stale, 30 unless the app's page passes another number. With
+ * options.ownerId every number is of that owner's deals alone. The list
+ * shows eight stale deals to a page, and the page is `stale` in the query
  * string. It has a route's signature, so an app's route passes its own req
  * and res.
  *
  * @server
  */
-export default function load(req: Request, res: Response, staleDays: number = STALE_DAYS): OverviewData {
+export default function load(req: Request, res: Response, options: PageOptions = {}): OverviewData {
   authorize(MetricsSalesAction.Read);
 
   const asOf = today();
-  const facts = loadFacts(yearStartOf(asOf), asOf);
+  const staleDays = options.staleDays ?? STALE_DAYS;
+  const facts = loadFacts(yearStartOf(asOf), asOf, false, options.ownerId);
   const stale = staleDealsOf(facts, asOf, staleDays);
+  const owner = limitedTo(facts, options.ownerId);
 
   return {
-    title: "Sales",
+    title: owner === null ? "Sales" : `Sales of ${owner.name}`,
+    limitedTo: owner,
     overview: overviewOf(facts, asOf, metricsSalesOptions().currency),
     forecast: forecastOf(facts, asOf),
     stages: pipelineByStageOf(facts.open),

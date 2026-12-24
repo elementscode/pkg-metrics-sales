@@ -128,7 +128,7 @@ function stalePage(page: number): string {
 )>
   <div class="metrics-sales stack is-xl">
     <PageHeader title={data.title} description={`Pipeline and results as of ${dayName(data.overview.asOf)}.`}>
-      <ButtonLink e:if={links.team !== null} slot="actions" variant="outline" href={links.team ?? ""}>Team</ButtonLink>
+      <ButtonLink e:if={links.team !== null} slot="actions" variant="outline" href={links.team ?? ""}>{data.limitedTo === null ? "Team" : "Results"}</ButtonLink>
       <ButtonLink e:if={links.forecast !== null} slot="actions" variant="outline"
                   href={links.forecast ?? ""}>Forecast</ButtonLink>
     </PageHeader>
@@ -205,7 +205,7 @@ function stalePage(page: number): string {
       <CardHeader>
         <CardTitle><InfoTitle title="Forecast" about={ABOUT.forecast} /></CardTitle>
         <CardDescription>{statementNote(data.forecast, data.overview.currency)}</CardDescription>
-        <CardAction e:if={links.forecast !== null}>
+        <CardAction e:if={links.forecast !== null && data.limitedTo === null}>
           <ButtonLink variant="outline" size="sm" href={links.forecast ?? ""}>By owner</ButtonLink>
         </CardAction>
       </CardHeader>
