@@ -68,20 +68,22 @@ export default function route(req: Request, res: Response) {
 ```
 
 ```ehtml app/pages/sales/overview/template.ehtml
-import "#app/shared/styles/page.css";
+import "./style.css";
 import type { OverviewData } from "@elements/metrics-sales/pages/overview";
 import { Overview } from "@elements/metrics-sales/pages/overview/template";
 
 <html lang="en" (
   data: OverviewData,
 )>
-  <head>
-    <title>{data.title}</title>
-  </head>
+  <head><title>{data.title}</title></head>
   <body>
     <Overview {data} links={{ forecast: null, team: null, month: null, deal: null }} />
   </body>
 </html>
+```
+
+```css app/pages/sales/overview/style.css
+@import "#app/shared/styles/page.css";
 ```
 
 The other three pages are written the same way, with the folder, tag, data
