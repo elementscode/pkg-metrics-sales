@@ -1,6 +1,6 @@
 {
   name: "@elements/metrics-sales",
-  description: "Sales pipeline metrics for a sales team: open and weighted pipeline, a forecast by month and by owner, win rate, deal size, sales cycle, conversion by stage, stale deals and loss reasons, on four pages.",
+  description: "Sales metrics for a sales team on four pages. The pages show open pipeline, a forecast by month and by owner, win rate, deal size, sales cycle and why deals were lost.",
   keywords: ["crm", "forecast", "quota", "kpis", "dashboard", "analytics"],
   version: "0.1.0",
 
