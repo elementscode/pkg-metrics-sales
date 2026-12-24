@@ -1,11 +1,11 @@
 # @elements/metrics-sales
 
-The numbers a sales team runs on: open and weighted pipeline, a forecast by
-month and by owner, what was won this month and this quarter, win rate,
+A sales team's numbers on four pages: open and weighted pipeline, a forecast
+by month and by owner, what was won this month and this quarter, win rate,
 average won deal, sales cycle, conversion by stage, stale deals and loss
-reasons, on four pages. The package has no table and imports no other
-catalog package. The app passes hooks that return its deals, and the package
-computes every number from those rows.
+reasons. The package has no table and imports no other `@elements` package
+but `@elements/app` and `@elements/ui`. The app passes hooks that return its
+deals, and the package computes every number from those rows.
 
 It does not store deals, compute commission or compare a forecast with a
 quota. Its forecast predicts with nothing but each open deal's `probability`.
@@ -28,9 +28,9 @@ No key must be set. The one option, `currency`, is under Configuration.
 
 ### Setup
 
-`authorize`, `openDeals`, `closedDeals` and `owners` are required. The pages
-refuse every request without `authorize`, and throw an `Error` without one
-of the other three. `stageChanges` is optional.
+`authorize`, `openDeals`, `closedDeals` and `owners` are required. Without
+`authorize`, each page's `load` throws `ForbiddenError`. Without any one of
+the other three, it throws an `Error`. `stageChanges` is optional.
 
 ```ts setup/packages.ts
 import { session } from "@elements/app";
@@ -44,8 +44,8 @@ metricsSales.configure({}, {
 });
 ```
 
-With `() => []` every number on the pages is zero. Hooks below returns the
-rows of an app's own tables.
+With `() => []` every number on the pages is zero. The Hooks section below
+has a `closedDeals` that returns rows of an app's own table.
 
 ### Routes
 
@@ -182,8 +182,8 @@ forecast's last month and the latest expected close day.
 
 Each number's explanation is one entry of `ABOUT`, such as
 `ABOUT.weightedPipeline`, and the page shows it behind the info button of
-the number's card, row or table. `aboutStaleDeals(days)` is the one for
-stale deals.
+the number's card, row or table. `aboutStaleDeals(days)` returns the
+explanation of stale deals.
 
 | Number | How it is counted |
 |---|---|
@@ -193,7 +193,7 @@ stale deals.
 | Win rate | Deals won divided by deals won plus deals lost, for deals closed this quarter. Also by amount. |
 | Average won deal | The amounts of the deals won this quarter divided by their count. |
 | Sales cycle | The median days from `createdOn` to `closedOn` of the deals won this quarter. The median, because one slow deal moves a mean. |
-| Forecast | For each month: `forecastCents = wonCents + weightedCents`. `wonCents` is the deals won in the month so far. `weightedCents` is the weighted amount of the open deals whose `expectedCloseOn` is in the month. `openCents`, their full amount, is shown and not added. The statement covers this quarter and the next, each month by month with the quarter's sum. |
+| Forecast | For each month: `forecastCents = wonCents + weightedCents`. `wonCents` is the amounts of the deals won in the month so far, added up. `weightedCents` is the weighted amount of the open deals whose `expectedCloseOn` is in the month. `openCents`, their full amount, is shown and not added. The statement covers this quarter and the next, each month by month with the quarter's sum. |
 | Stale deals | Open deals whose last activity, or `createdOn` with none, is `staleDays` days ago or more, or whose `expectedCloseOn` is before today. |
 | Conversion by stage | Of the deals that entered a stage in the last 12 calendar months, the share that later entered a stage with a higher `stageOrder` or were won. |
 | Loss reasons | The lost deals of the last 12 calendar months by `lossReason`, the most deals first. |

@@ -57,27 +57,27 @@ export const ABOUT = {
   openPipeline:
     "Every deal your team is still working, at its full amount, added up. A deal leaves this number on the day it is won or lost.",
   weightedPipeline:
-    "Each open deal's amount multiplied by the chance its stage usually closes, added up. A $10,000 deal in a stage that closes 40% of the time counts as $4,000.",
+    "Each open deal's amount multiplied by the chance a deal in its stage is won, added up. A $10,000 deal in a stage with a 40% chance counts as $4,000.",
   wonThisMonth:
-    "Deals your team closed as won from the first of this month through today, at their full amounts. The change is against the full month before.",
+    "Deals your team closed as won from the first of this month through today, at their full amounts. The percentage under the amount compares it with all of last month.",
   wonThisQuarter:
-    "Deals your team closed as won from the first day of this calendar quarter through today, at their full amounts. The change is against the full quarter before.",
+    "Deals your team closed as won from the first day of this calendar quarter through today, at their full amounts. The percentage under the amount compares it with all of last quarter.",
   winRate:
-    "Of the deals that closed this quarter, the share your team won: deals won divided by deals won plus deals lost. Open deals are left out. The note gives the same share by amount.",
+    "Of the deals that closed this quarter, the share your team won: deals won divided by deals won plus deals lost. Open deals are left out. The last line of the card is the same share by amount.",
   averageWon:
     "What one win is worth on average: the amounts of the deals won this quarter, added up and divided by how many were won.",
   salesCycle:
     "How long a win takes: the days from the day a deal was created to the day it was won, for deals won this quarter. The median is shown, not the average, so one very slow deal does not skew it.",
   wonSoFar:
-    "Deals already closed as won with a closed day in this month, at their full amounts. A month that has not begun has none.",
+    "For each month, the deals already closed as won on a day in that month, at their full amounts. A month that has not begun has none.",
   openExpected:
-    "Deals still being worked whose expected close day falls in this month, at their full amounts. This row is for comparison and is not added into the forecast.",
+    "For each month, the deals still being worked whose expected close day falls in that month, at their full amounts. This amount is shown and is not added into the forecast.",
   weightedOpen:
-    "The open deals expected to close in this month, each counted at its amount multiplied by the chance its stage usually closes.",
+    "For each month, the open deals expected to close in that month, each counted at its amount multiplied by the chance a deal in its stage is won.",
   forecast:
-    "What the month should bring in: the amount already won, plus the weighted amount of the open deals expected to close in it.",
+    "What a month should bring in: the amount already won in it, plus its open deals, each counted at its amount multiplied by the chance a deal in its stage is won.",
   forecastByOwner:
-    "Each person's forecast for a month: what they have already won in it, plus the weighted amount of their open deals expected to close in it. The rows add up to the team's forecast.",
+    "Each person's forecast for a month: what they have already won in it, plus their open deals expected to close in it, each counted at its amount multiplied by its stage's chance of winning. The rows add up to the team's forecast.",
   pipelineByStage:
     "The open deals in each stage today, at their full amounts, in the order a deal moves through the stages.",
   wonByMonth:
@@ -93,7 +93,7 @@ export const ABOUT = {
  * the sentence behind the info button of the stale deals list.
  */
 export function aboutStaleDeals(days: number = STALE_DAYS): string {
-  return `Open deals that may be slipping: nothing has been logged on them for ${days} days or more, or their expected close day has passed. The largest come first.`;
+  return `Open deals that may be slipping: nothing has been logged on them for ${days} days or more, or their expected close day has passed. The deals with the largest amounts come first.`;
 }
 
 /** The months the won by month chart shows, and how far back a month has a page. */
