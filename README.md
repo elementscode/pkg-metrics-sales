@@ -1,3 +1,5 @@
+![The sales overview: open and weighted pipeline, deals won this month and quarter, win rate, average deal size, sales cycle and a forecast by month.](.github/metrics-sales.png)
+
 # @elements/metrics-sales
 
 A sales team's numbers on four pages: open and weighted pipeline, a forecast
@@ -6,7 +8,13 @@ average won deal, sales cycle, conversion by stage, stale deals and loss
 reasons. The app passes hooks that return its deals, and the package
 computes every number from those rows.
 
-Its page: https://elements.dev/packages/@elements/metrics-sales
+Install [Elements](https://elements.dev), then add this package to your app:
+
+```bash Terminal
+elements install @elements/metrics-sales
+```
+
+Or tell your agent to add `@elements/metrics-sales` to your app.
 
 `@elements/crm-deals` keeps the deals. The forecast weights each open deal's
 amount by the deal's `probability`.
